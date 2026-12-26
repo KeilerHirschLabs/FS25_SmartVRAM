@@ -12,3 +12,4 @@ LICENSES/LicenseRef-*.txt text eol=lf
 *.dds binary
 *.license text eol=lf
 LICENSE -text
+docs/allowed_signers -text

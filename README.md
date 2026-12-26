@@ -19,6 +19,8 @@ Der Tausch ist sichtbar. Auf Hoch können sich etwa die Spiegelungen am gegenüb
 
 ## Installation
 
+Optional vor der Installation · [Original-ZIP mit Signatur und Prüfsummen prüfen](docs/verification.md)
+
 1. Unter [Releases](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/releases) die Datei **`FS25_SmartVRAM.zip`** aus den Assets wählen. Die automatisch erzeugten Quellcode-Archive sind keine installierbaren Mods.
 2. LS25 beenden, frühere SmartVRAM-Testversionen entfernen und die ZIP ungeöffnet in `Dokumente\My Games\FarmingSimulator2025\mods` legen.
 3. Beim Laden der Karte **SmartVRAM (Beta)** aktivieren. Für den ersten Versuch empfiehlt sich eine Spielstandkopie. ARS und Precision Farming werden nicht benötigt.
@@ -41,10 +43,10 @@ Am Fluss lag die angezeigte Bilddauer am 95. Perzentil auf Hoch rund **16 % nied
 
 **Teststand** · LS25 1.25.1.0, Engine 50093. Einzelspieler und selbst gehostete Sitzung mit Precision Farming 1.5.2.0 teilweise geprüft. Die vollständige Abnahme des neuen Pakets auf 1.26 mit PF 1.5.3.0 steht aus. Separate Clients, Dedicated Server und 4×/16×-Karten sind offen.
 
-[Messaufbau und Rohwerte](docs/benchmark.md) · [Funktionsweise und Build](docs/development.md)
+[Messaufbau und Messwerte](docs/benchmark.md) · [Funktionsweise und Build](docs/development.md)
 
 ## Rückmeldungen
 
-Bei einem [Fehlerbericht](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/issues) helfen Spielversion, Karte, Spielmodus, SSR-Stufe, eine kurze Beschreibung und die passenden `[SmartVRAM]`-Zeilen aus der `log.txt`. Bitte persönliche Pfade, Namen und Serverdaten entfernen. Bei Sicherheitsproblemen zuerst [privat Kontakt aufnehmen](https://github.com/KeilerHirsch).
+Bei einem [Fehlerbericht](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/issues) helfen Spielversion, Karte, Spielmodus, SSR-Stufe, eine kurze Beschreibung und die passenden `[SmartVRAM]`-Zeilen aus der `log.txt`. Bitte persönliche Pfade, Namen und Serverdaten entfernen. [Sicherheitslücken vertraulich melden](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/security/advisories/new).
 
 **KeilerHirsch Labs** · [Lizenzen](LICENSE) · [Bildnachweis und Herkunft](docs/credits.md)

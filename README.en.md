@@ -19,6 +19,8 @@ You may notice a difference in reflections across the water. SmartVRAM times gam
 
 ## Installation
 
+Optional before installing · [Verify the ZIP signature and checksums](docs/verification.md#english)
+
 1. Open [Releases](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/releases) and choose **`FS25_SmartVRAM.zip`** under Assets. The automatic source archives cannot be installed as mods.
 2. Close FS25, remove earlier SmartVRAM test builds and place the unopened ZIP in `Documents\My Games\FarmingSimulator2025\mods`.
 3. Enable **SmartVRAM (Beta)** when loading your map. Try a copy of a save first. Neither ARS nor Precision Farming is required.
@@ -45,6 +47,6 @@ At the river, the 95th percentile of displayed frame duration was about **16% lo
 
 ## Feedback
 
-For a [bug report](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/issues), include the game version, map, game mode, SSR setting, steps to reproduce and relevant `[SmartVRAM]` lines from `log.txt`. Remove personal paths, names and server details. For security concerns, [contact the maintainer privately](https://github.com/KeilerHirsch) first.
+For a [bug report](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/issues), include the game version, map, game mode, SSR setting, steps to reproduce and relevant `[SmartVRAM]` lines from `log.txt`. Remove personal paths, names and server details. [Report a security vulnerability privately](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/security/advisories/new).
 
 **KeilerHirsch Labs** · [Licences](LICENSE) · [Artwork and credits](docs/credits.md)
