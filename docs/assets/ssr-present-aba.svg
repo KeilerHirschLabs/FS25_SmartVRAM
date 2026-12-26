@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 KeilerHirsch -->
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="494" viewBox="0 0 1200 494" role="img" aria-labelledby="title desc">
+<title id="title">One GPU-limited Riverbend Springs scene (1080p)</title>
+<desc id="desc">Frame duration p95 in milliseconds. Ultra, High, Ultra. Present 18.012, 14.545, 17.118. Displayed 15.541, 13.066, 15.522.</desc>
+<rect width="1200" height="494" rx="18" fill="#0c1b29"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f3f5f4">
+<text x="36" y="52" font-weight="700" font-size="32">Riverbend Springs · 1080p</text>
+<text x="1160" y="50" text-anchor="end" fill="#ffbf64" font-size="22">GPU-limited · lower is better</text>
+<path d="M36 77H1164 M36 390H1164" stroke="#334855"/>
+<g transform="translate(36 0)">
+<text y="120" font-size="25" font-weight="700">Present p95 · ms</text>
+<path d="M114 144v188" stroke="#344754"/><text x="114" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">0</text>
+<path d="M199 144v188" stroke="#344754"/><text x="199" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">5</text>
+<path d="M284 144v188" stroke="#344754"/><text x="284" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">10</text>
+<path d="M369 144v188" stroke="#344754"/><text x="369" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">15</text>
+<path d="M454 144v188" stroke="#344754"/><text x="454" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">20</text>
+<g transform="translate(0 157)" font-size="21" fill="#c6d3db"><text y="24">A1  ·  Ultra</text><rect x="114" width="306.204" height="33" rx="3" fill="#91a7b9"/><text x="536" y="24" font-weight="700" text-anchor="end">18.012</text></g>
+<g transform="translate(0 222)" font-size="21" fill="#73e3c2"><text y="24">B  ·  High</text><rect x="114" width="247.265" height="33" rx="3" fill="#32bb9f"/><text x="536" y="24" font-weight="700" text-anchor="end">14.545</text></g>
+<g transform="translate(0 287)" font-size="21" fill="#c6d3db"><text y="24">A2  ·  Ultra</text><rect x="114" width="291.006" height="33" rx="3" fill="#91a7b9"/><text x="536" y="24" font-weight="700" text-anchor="end">17.118</text></g>
+</g>
+<g transform="translate(624 0)">
+<text y="120" font-size="25" font-weight="700">Displayed p95 · ms</text>
+<path d="M114 144v188" stroke="#344754"/><text x="114" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">0</text>
+<path d="M199 144v188" stroke="#344754"/><text x="199" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">5</text>
+<path d="M284 144v188" stroke="#344754"/><text x="284" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">10</text>
+<path d="M369 144v188" stroke="#344754"/><text x="369" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">15</text>
+<path d="M454 144v188" stroke="#344754"/><text x="454" y="361" text-anchor="middle" fill="#b4c6cf" font-size="19">20</text>
+<g transform="translate(0 157)" font-size="21" fill="#c6d3db"><text y="24">A1  ·  Ultra</text><rect x="114" width="264.197" height="33" rx="3" fill="#91a7b9"/><text x="536" y="24" font-weight="700" text-anchor="end">15.541</text></g>
+<g transform="translate(0 222)" font-size="21" fill="#73e3c2"><text y="24">B  ·  High</text><rect x="114" width="222.122" height="33" rx="3" fill="#32bb9f"/><text x="536" y="24" font-weight="700" text-anchor="end">13.066</text></g>
+<g transform="translate(0 287)" font-size="21" fill="#c6d3db"><text y="24">A2  ·  Ultra</text><rect x="114" width="263.874" height="33" rx="3" fill="#91a7b9"/><text x="536" y="24" font-weight="700" text-anchor="end">15.522</text></g>
+</g>
+<g font-size="20" fill="#b4c6cf">
+<text x="36" y="429">07 Dec 2026 · Build 50093 · DLSS off · 3 × 14 s · Same swapchain · GPU load median 100%</text>
+<text x="36" y="464">One fixed camera · SmartVRAM 0.0.0.2 · No general FPS, VRAM or loading claim.</text></g>
+</g></svg>

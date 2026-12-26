@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 KeilerHirsch
+# SPDX-License-Identifier: EUPL-1.2
+*.lua text eol=lf
+*.py text eol=lf
+*.xml text eol=lf
+LICENSES/EUPL-1.2.txt -text
+LICENSES/LicenseRef-*.txt text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.csv text eol=lf
+*.webp binary
+*.dds binary
+*.license text eol=lf
+LICENSE -text

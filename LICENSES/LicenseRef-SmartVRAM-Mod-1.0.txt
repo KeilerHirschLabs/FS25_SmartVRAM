@@ -1,0 +1,107 @@
+SmartVRAM Mod License 1.0
+Copyright 2026 KeilerHirsch (KeilerHirsch Labs)
+SPDX identifier for this project: LicenseRef-SmartVRAM-Mod-1.0
+
+DEUTSCH
+
+1. Geltungsbereich
+
+Diese Lizenz gilt ausschließlich für die mit LicenseRef-SmartVRAM-Mod-1.0
+gekennzeichneten Bestandteile von SmartVRAM, einschließlich der entsprechend
+gekennzeichneten Teile in bearbeiteten Fassungen. Sie ist eine Lizenz mit
+einsehbarem Quelltext. Sie gilt weder für die eigenständig unter EUPL-1.2
+bereitgestellten Dateien noch für das Titelbild des Repositorys.
+
+2. Erlaubte Nutzung
+
+KeilerHirsch räumt dir für die Dauer der Schutzrechte weltweit das einfache,
+kostenlose Recht ein, die erfassten Teile herunterzuladen, zu lesen, lokal
+zu bauen, zu testen und für eigene, nicht kommerzielle Zwecke anzupassen.
+Du darfst die Mod kostenlos im Landwirtschafts-Simulator 25 spielen, auch im
+Mehrspielermodus und auf eigenen oder gemieteten Servern. Die Servermiete
+allein macht die Nutzung durch die Spielgruppe nicht kommerziell.
+
+Für ein gemeinsames Spiel darfst du das unveränderte Originalpaket auf dem
+Spielserver installieren und den Teilnehmern über einen zugangsbeschränkten
+Serverdownload kostenlos bereitstellen. Für alle anderen Spieler verlinke
+bitte die offiziellen Downloads. Eigene Anpassungen bleiben privat. Du
+darfst Änderungen zur Prüfung im Originalprojekt als Pull Request einreichen.
+Bitte erhalte die vorhandenen Urheber-, Herkunfts- und Lizenzhinweise und
+kennzeichne eigene Änderungen. Gameplay-Aufnahmen, Streams und Besprechungen
+sind auch mit Einnahmen aus diesen Inhalten gestattet, soweit die Rechte
+Dritter das zulassen und der Zugang zur Mod frei von Entgelt bleibt.
+
+3. Weitergabe und Herkunft
+
+Für eine darüber hinausgehende Verbreitung der erfassten Teile, auch
+bearbeitet oder in Auszügen, brauchst du die vorherige Erlaubnis der
+jeweiligen Rechteinhaber in Textform. Das betrifft insbesondere öffentliche
+Reuploads, Spiegelserver, Modpacks, kostenpflichtige Zugänge, den Verkauf
+und die Übernahme dieser Teile in andere veröffentlichte Mods. Diese Lizenz
+erlaubt keine sonstige kommerzielle Verwertung der erfassten Teile und keine
+Darstellung fremder Fassungen als offizielle Ausgabe von KeilerHirsch Labs.
+
+4. Unberührte Rechte
+
+Gesetzliche Befugnisse und zwingende Rechte, etwa für Sicherungskopien,
+Beobachtung, Fehlerberichtigung oder Interoperabilität, bleiben unberührt.
+Diese Lizenz beschränkt weder unabhängige Implementierungen noch Rechte
+aus der EUPL oder aus früheren Erlaubnissen. Eigenständige Berechtigungen
+aus Plattformbedingungen, etwa für Ansichten und Forks innerhalb von GitHub,
+bleiben bestehen. Rechte an Spiel, Engine und sonstigem Material Dritter
+werden hier nicht eingeräumt. Die für dich geltenden Bedingungen von GIANTS
+Software bleiben maßgeblich. Eine Erlaubnis von KeilerHirsch ersetzt keine
+erforderliche Zustimmung Dritter.
+
+ENGLISH
+
+1. Scope
+
+This licence applies only to the components of SmartVRAM marked
+LicenseRef-SmartVRAM-Mod-1.0, including those components in modified
+versions. It is a source-available licence. It does not cover the separate
+EUPL-1.2 files or the repository cover artwork.
+
+2. Permitted use
+
+KeilerHirsch grants you a worldwide, non-exclusive, royalty-free right for
+the duration of the relevant rights to download, inspect, build locally,
+test and modify the covered components for your own non-commercial use.
+You may play the mod free of charge in Farming Simulator 25, including
+multiplayer on your own or rented servers. Renting a server does not by
+itself make use by the group commercial.
+
+For shared play you may install the unchanged original package on the game
+server and supply it free to participants via an access-controlled server
+download. Please link everyone else to the official downloads. Keep your
+changes private except that you may submit changes for review by pull
+request to the original project. Preserve existing authorship, origin and
+licence notices and identify your changes. Gameplay recordings, streams
+and reviews may earn revenue from that content where third-party rights
+allow it and access to the mod remains free of charge.
+
+3. Redistribution and attribution
+
+Further distribution of the covered components, including modified versions
+or excerpts, requires prior written permission from the relevant rights
+holders. This includes public reuploads, mirrors, mod packs, paid access,
+sales and inclusion in other published mods. This licence grants no other
+commercial exploitation rights in the covered components or permission to
+present unofficial versions as official releases by KeilerHirsch Labs.
+
+4. Rights preserved
+
+Statutory exceptions and mandatory rights, including those concerning
+backup copies, observation, error correction or interoperability, remain
+unaffected. This licence does not restrict independent implementations,
+rights under the EUPL or earlier grants. Separate permissions under platform
+terms, such as viewing and forking within GitHub, remain in effect. No rights
+to the game, engine or other third-party material are granted here. The
+GIANTS Software terms that apply to you remain applicable. Permission from
+KeilerHirsch does not replace any required third-party consent.
+
+Original project and permission requests
+https://github.com/KeilerHirschLabs/FS25_SmartVRAM
+
+Official downloads
+https://github.com/KeilerHirschLabs/FS25_SmartVRAM/releases

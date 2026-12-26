@@ -1,0 +1,41 @@
+<!-- SPDX-FileCopyrightText: 2026 KeilerHirsch -->
+<!-- SPDX-License-Identifier: EUPL-1.2 -->
+
+# Build and runtime
+
+[Deutsch](../README.md) · [English](../README.en.md) · [Measurements](benchmark.md)
+
+Run these commands from the repository root with Lua 5.1 and Python 3.12. They require no game installation.
+
+```sh
+lua tests/runtime.lua
+lua tests/policy.lua
+python -B tools/build.py
+```
+
+The builder writes `dist/FS25_SmartVRAM.zip` and `dist/SHA256SUMS`. It checks the descriptor, Lua load order, icon signature, licence map, both licence texts and per-file licence identifiers, then verifies each archive member against its input. Use the same Python and zlib versions for byte comparisons. The checked-in icon can be regenerated with `python -B tools/generate_icon.py`.
+
+## Open core
+
+[Runtime.lua](../mod/scripts/Runtime.lua) provides role checks, setting ownership, readback and restoration. It only needs an engine context and an action supplied by its caller. It neither imports the product modules nor chooses a graphics setting.
+
+To try it independently, copy these three files into an empty directory, preserving relative paths.
+
+- `mod/scripts/Runtime.lua`
+- `tests/runtime.lua`
+- `LICENSES/EUPL-1.2.txt`
+
+Run `lua tests/runtime.lua --core-only` from that directory. The test uses an in-memory numeric setting. See the [licence map](../LICENSE) before distributing other components.
+
+## Adaptive reflections
+
+The game must expose both Ultra and High with distinct names and working capability checks. A running, unfrozen mission with no visible GUI and an Ultra baseline is required. The mod is designed to stay passive on dedicated servers.
+
+1. Warm up for 15 seconds and sample game update intervals for 15 seconds. Below 12 ms p95, skip the write and wait 120 seconds.
+2. Try High and restore Ultra. Each subsequent window starts after three seconds of settling and spans 15 seconds. Each needs at least 120 samples.
+3. Accept High only when its p95 is at least 5% lower than both Ultra values and the improvement exceeds the drift between them. The median must be no worse than either baseline and p99 no worse than the poorer baseline.
+4. On success, use High again for up to 60 seconds and restore Ultra. Wait 120 seconds before another trial. A failed benefit check ends trials for the session.
+
+The runtime checks whether it still owns the change. If a confirmed change is already back on Ultra before restoration, it stops tuning. A rejected initial write is handled separately. A transient restore read or write failure stops new trials and permits up to three further recovery attempts after 6, 18 and 54 more update callbacks, respectively. If updates pause, so do retries. Each attempt rechecks scope and the current value. The adapter verifies its quality mapping before any write. Persistent failure produces a warning. Teardown can still attempt cleanup. An unresolved teardown disables further trials until restart. A second mod setting the same High value cannot be distinguished from an owned change by readback alone.
+
+The thresholds are experimental. A change of scenery may affect the comparison. Lua tests simulate engine behavior and cannot verify actual callback order, graphics Apply, exit or multiplayer synchronization.

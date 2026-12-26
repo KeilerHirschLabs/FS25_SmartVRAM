@@ -1,0 +1,6 @@
+SmartVRAM repository artwork
+
+The AI-generated cover illustration is used to present the SmartVRAM
+project. It is separate from the mod and its open core and is not included in
+the game ZIP. No separate licence to the artwork or branding is granted
+here. This statement does not restrict rights otherwise available by law.

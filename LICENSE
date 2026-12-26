@@ -1,0 +1,36 @@
+SmartVRAM | KeilerHirsch Labs
+Mod für Farming Simulator / Mod for Farming Simulator
+
+DE  Die Lizenz richtet sich nach der einzelnen Datei. Der offene Kern darf
+    nach den Bedingungen der EUPL weitergegeben werden. Für das vollständige
+    Mod-Paket gelten zusätzlich die Rechte der gesonderten Mod-Bestandteile.
+    Bitte verlinke zum Download die offizielle Release-Seite.
+
+EN  Each file has its own licence. The open core can be shared under the
+    EUPL. Distributing the complete mod also requires permission for the
+    separate mod components. Please link to the official releases.
+
+Official downloads
+https://github.com/KeilerHirschLabs/FS25_SmartVRAM/releases
+
+1  EUPL-1.2
+   LICENSES/EUPL-1.2.txt
+   scripts/Runtime.lua
+
+2  SmartVRAM Mod License 1.0 (source available)
+   LICENSES/LicenseRef-SmartVRAM-Mod-1.0.txt
+   scripts/Entry.lua, scripts/Policy.lua, scripts/SSR.lua
+   modDesc.xml, icon.dds (see icon.dds.license)
+
+The paths above are relative to the installable ZIP. In the source tree
+these mod files live under mod/. The Lua files are supplied as source.
+
+Repository only
+   The icon generator tools/generate_icon.py uses the SmartVRAM Mod License.
+   The cover docs/assets/smartvram-hero.webp has a separate notice in
+   LICENSES/LicenseRef-SmartVRAM-Artwork.txt and is excluded from the ZIP.
+   Tests, build script and documentation use their own SPDX notices.
+
+No restrictions on mod-specific files apply to the EUPL files. No licence
+to claim endorsement or official status follows from using the open core.
+Earlier grants and applicable statutory rights remain unaffected.

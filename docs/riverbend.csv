@@ -1,0 +1,4 @@
+phase,ssr,present_p95_ms,displayed_p95_ms,gpu_busy_median_ms
+A1,Ultra,18.012,15.541,14.736
+B,High,14.545,13.066,12.231
+A2,Ultra,17.118,15.522,14.671

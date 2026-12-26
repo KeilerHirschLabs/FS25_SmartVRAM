@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- SPDX-FileCopyrightText: 2026 KeilerHirsch -->
+<!-- SPDX-License-Identifier: LicenseRef-SmartVRAM-Mod-1.0 -->
+<modDesc descVersion="116">
+    <author>KeilerHirsch Labs</author>
+    <version>0.0.0.4</version>
+    <title>
+        <en>SmartVRAM (Beta)</en>
+        <de>SmartVRAM (Beta)</de>
+    </title>
+    <description>
+        <en>Mod for Farming Simulator. SmartVRAM tests High when screen-space reflections are set to Ultra, then restores Ultra. Reflections may change during play. Free to play. Please link to the original release. See LICENSE in the ZIP.</en>
+        <de>Mod für Farming Simulator. Bei Bildschirmraumreflexionen auf Ultra testet SmartVRAM kurz die Stufe Hoch und stellt danach Ultra wieder her. Spiegelungen können sich sichtbar ändern. Kostenlos spielbar. Bitte zum Original verlinken. Lizenzhinweise in der Datei LICENSE im ZIP.</de>
+    </description>
+    <iconFilename>icon.dds</iconFilename>
+    <multiplayer supported="true"/>
+    <extraSourceFiles>
+        <sourceFile filename="scripts/Runtime.lua"/>
+        <sourceFile filename="scripts/SSR.lua"/>
+        <sourceFile filename="scripts/Policy.lua"/>
+        <sourceFile filename="scripts/Entry.lua"/>
+    </extraSourceFiles>
+</modDesc>
