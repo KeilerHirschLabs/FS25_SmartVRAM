@@ -40,7 +40,40 @@ local function fixture()
     return e,state,p,runtime,action,step,untilPhase
 end
 
+-- A cleanup already attempted inside apply() must count as the first try.
+local function checkRestoreSchedule(partial)
+    local e,s,p,r,a,step,go=fixture()
+    if not partial then go("ACTIVE");s.allow=false end
+    local tick,attempts=0,{}
+    e.setScreenSpaceReflectionsQuality=function(v)
+        if v==1 then s.value=1;return false end
+        attempts[#attempts+1]=tick
+        return false
+    end
+    go("STOP")
+    for i=1,160 do tick=i;step() end
+    assert(table.concat(attempts,",")=="0,6,24,78",table.concat(attempts,","))
+    assert(s.value==1 and select(2,r:status()))
+    e.setScreenSpaceReflectionsQuality=function(v)s.value=v end
+    assert(r:close()=="restored" and s.value==3)
+end
+
 local cases={
+ {"capability loss counts the first restore",function()checkRestoreSchedule(false)end},
+ {"partial apply counts the first restore",function()checkRestoreSchedule(true)end},
+ {"foreign value after a restore prevents further retries",function(e,s,p,r,a,step,go)
+    go("ACTIVE")
+    local write=e.setScreenSpaceReflectionsQuality
+    e.setScreenSpaceReflectionsQuality=function()s.value=0 end
+    s.visible=true
+    step()
+    assert(s.value==0)
+    e.setScreenSpaceReflectionsQuality=write
+    s.value=1
+    for i=1,100 do step() end
+    assert(s.value==1 and #s.writes==3 and p:status()=="STOP")
+    assert(r:close()=="idle")
+ end},
  {"timer retries one failed Ultra write without restarting",function(e,s,p,r,a,step,go)
     go("ACTIVE")
     local write=e.setScreenSpaceReflectionsQuality

@@ -57,6 +57,12 @@ function M.new(engine, action)
             and engine.g_currentMission == mission
     end
 
+    local function relinquish()
+        lease = nil
+        stopped = true
+        return "external-change"
+    end
+
     local function release(teardown)
         if not lease then return "idle" end
         if not restoreScope(teardown) then return "restore-scope-unverified" end
@@ -70,17 +76,18 @@ function M.new(engine, action)
             lease = nil
             return "restored"
         end
-        if value ~= lease.applied then lease = nil; stopped = true; return "external-change" end
+        if value ~= lease.applied then return relinquish() end
         call(action.write, lease.original)
         local restored = read()
         if not restoreScope(teardown) then return "restore-scope-unverified" end
-        if restored ~= lease.original then return "restore-readback-unverified" end
+        if restored == nil or restored == lease.applied then return "restore-readback-unverified" end
+        if restored ~= lease.original then return relinquish() end
         lease = nil
         return "restored"
     end
 
-    -- Eligibility and measured benefit are independent: an available setter
-    -- is not a qualified action.
+    -- If cleanup already ran, the second result tells callers not to retry
+    -- in the same update. The first result retains the public status string.
     function runtime:apply()
         if stopped then return "disabled" end
         local mission = engine.g_currentMission
@@ -92,12 +99,21 @@ function M.new(engine, action)
             if mission ~= owner then stopped = true; return "mission-changed" end
             if eligible and currentRole == lease.role then
                 local capable, enabled = call(action.supported)
-                if capable and enabled == true and read() == lease.applied
-                    and sameRole(mission, currentRole) then return "unchanged" end
+                if capable and enabled == true then
+                    local observed = read()
+                    if observed ~= nil and observed ~= lease.applied then
+                        local lost = relinquish()
+                        return lost, lost
+                    end
+                    if observed == lease.applied and sameRole(mission, currentRole) then
+                        return "unchanged"
+                    end
+                end
             end
             -- Losing eligibility forbids further tuning, not ownership-checked cleanup.
             stopped = true
-            return release(false)
+            local cleanup = release(false)
+            return cleanup, cleanup
         end
         if not eligible then return "unsupported" end
         local capable, enabled = call(action.supported)
@@ -126,13 +142,27 @@ function M.new(engine, action)
         end
         owner, lease = mission, {original = original, applied = applied, role = currentRole}
         local written, result = call(action.write, applied)
-        if written and result ~= false and read() == applied
-            and sameRole(mission, currentRole) then
-            lease.confirmed = true
-            return "applied"
+        if written and result ~= false then
+            local observed = read()
+            if observed == applied and sameRole(mission, currentRole) then
+                lease.confirmed = true
+                return "applied"
+            end
+            if observed ~= nil and observed ~= applied and restoreScope(false) then
+                -- Do not reread an observed loss of control and accidentally
+                -- reclaim a value the player chose in the meantime.
+                local cleanup
+                if observed == original then
+                    lease, stopped, cleanup = nil, true, "restored"
+                else
+                    cleanup = relinquish()
+                end
+                return "apply-failed/" .. cleanup, cleanup
+            end
         end
         stopped = true
-        return "apply-failed/" .. release(false)
+        local cleanup = release(false)
+        return "apply-failed/" .. cleanup, cleanup
     end
 
     function runtime:restore()

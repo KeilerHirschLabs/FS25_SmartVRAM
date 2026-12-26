@@ -19,6 +19,31 @@ local function run(env,a)
 end
 
 local cases={
+ {"foreign restore readback releases ownership",function(e,a,s)
+    local x=run(e,a)
+    assert(x:apply()=="applied")
+    a.write=function()s.value=0 end
+    assert(x:restore()=="external-change")
+    local _,pending,stopped=x:status()
+    assert(stopped and not pending and x:apply()=="disabled" and x:close()=="idle")
+ end},
+ {"observed external edit survives a second change during recheck",function(e,a,s)
+    local x=run(e,a)
+    assert(x:apply()=="applied")
+    local read=a.read
+    a.read=function()a.read=read;return 0 end
+    assert(x:apply()=="external-change" and s.value==1 and #s.writes==1)
+ end},
+ {"foreign initial readback is never reclaimed",function(e,a,s)
+    local x=run(e,a)
+    local read,write=a.read,a.write
+    a.write=function(v)
+        write(v)
+        a.read=function()a.read=read;return 0 end
+    end
+    assert(x:apply()=="apply-failed/external-change" and #s.writes==1)
+    assert(x:close()=="idle")
+ end},
  {"external baseline is not our rollback",function(e,a,s)
     local x=run(e,a)
     assert(x:apply()=="applied")

@@ -77,7 +77,8 @@ function M.new(e, runtime, action, log)
         return ok and shown == false, m, r
     end
     local function apply(t, nextPhase)
-        if runtime:apply() ~= "applied" then endTrial("apply-failed", t, true); return end
+        local status, cleanup = runtime:apply()
+        if status ~= "applied" then endTrial("apply-failed", t, true, cleanup); return end
         nextCheck = t + 1
         note("APPLIED " .. tostring(action.select(original)) .. " (baseline " .. tostring(original) .. ") role=" .. tostring(role))
         change(nextPhase,t)
@@ -124,7 +125,8 @@ function M.new(e, runtime, action, log)
         -- Check lease ownership/capability periodically while active.
         if pending and t >= nextCheck then
             nextCheck = t+1
-            if runtime:apply() ~= "unchanged" then endTrial("ownership-or-capability", t, true); return end
+            local status, cleanup = runtime:apply()
+            if status ~= "unchanged" then endTrial("ownership-or-capability", t, true, cleanup); return end
         elseif not pending and (phase == "B_WARM" or phase == "B" or phase == "ACTIVE") then
             endTrial("lease-lost",t,true); return
         end
