@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 
 > [!IMPORTANT]
-> **0.0.0.14 ist eine eingeschränkte PC-Vorabversion.** Die Ladeoptimierung greift nur mit der unten beschriebenen Ausseerland-Konfiguration. Andere 4×-Karten und 16×-Karten stehen auf der Roadmap.
+> **Ausseerland 4× schneller laden.** Die PC-Vorabversion 0.0.0.14 unterstützt dafür die unten genannte Kombination aus Karte, Spielstand und Mods. Die automatische Anpassung der Spiegelungen funktioniert unabhängig von der Karte.
 
 ![SmartVRAM – ein Kartenraster geht in Felder über. Rechts arbeitet ein Traktor.](docs/assets/smartvram-hero.webp)
 
@@ -10,22 +10,20 @@
 
 # SmartVRAM für den Landwirtschafts-Simulator 25
 
-**4×-Karte laden. 60 Prozent. Kaffee holen. Immer noch 60 Prozent.**
+**Ausseerland 4× laden. 60 Prozent. Kaffee holen. Immer noch 60 Prozent.**
 
-Beim Laden berechnet LS25 für jedes Grundstück die Fläche und den Mittelpunkt. Auf Ausseerland 4× geht das Spiel dafür rund 67 Millionen Rasterpunkte einzeln durch.
+Im Multiplayer-Host-Test waren wir mit SmartVRAM 0.0.0.13 **knapp zwei Minuten früher im Spiel**. Die Grundstücksberechnung dauerte 4 statt 118 Sekunden.
 
-SmartVRAM übernimmt diese Berechnung mit einem eigenen Algorithmus. Er fasst Rasterpunkte desselben Grundstücks zu Rechtecken zusammen. Das spart Millionen Einzelabfragen. Die Karte und ihre Auflösung bleiben unverändert.
-
-Auf Ausseerland 4× waren wir im Host-Test mit der Entwicklungsversion 0.0.0.13 **knapp zwei Minuten früher im Spiel**.
+LS25 geht auf Ausseerland rund 67 Millionen Rasterpunkte einzeln durch, um Fläche und Mittelpunkt der Grundstücke zu berechnen. SmartVRAM fasst zusammenhängende Bereiche desselben Grundstücks zu Rechtecken zusammen. Die Karte und ihre Auflösung bleiben unverändert.
 
 ## Was geht schon?
 
-Die Vorabversion 0.0.0.14 ist für **Ausseerland 4× im Einzelspieler und als Multiplayer-Host** ausgelegt. SmartVRAM arbeitet beim Laden automatisch. Du brauchst keinen Kartenkonverter.
+Die **0.0.0.14** übernimmt diese Arbeit auf **Ausseerland 4× im Einzelspieler und als Multiplayer-Host**, wenn die Voraussetzungen passen. Du brauchst dafür aktuell einen bestehenden Spielstand auf **Platz 1**, **Precision Farming** und **Better Contracts**. Die Mod läuft automatisch. Andere Karten lädt LS25 wie gewohnt.
 
 <details>
 <summary>Passt die .14 zu meinem Spielstand? Voraussetzungen und Grenzen anzeigen</summary>
 
-Du brauchst einen bestehenden, gültigen Spielstand auf **Speicherplatz 1** und diese drei aktiven Pakete.
+Diese Versionen müssen aktiv sein.
 
 | Karte und Mods | Version |
 | --- | --- |
@@ -63,19 +61,21 @@ Für den Vergleich haben wir die Karte zweimal geladen. Einmal mit dem LS25-Stan
 
 Zum Entfernen beendest du LS25 und nimmst die ZIP aus dem Mods-Ordner.
 
-## Wie geht’s weiter?
+## Roadmap
 
-Für die **0.0.0.15** arbeiten wir daran, Karte und Spielstand automatisch zu erkennen. Ziel ist, dass du jeden Speicherplatz nutzen kannst, mit oder ohne Precision Farming und Better Contracts. Die .15 ist noch nicht freigegeben.
+- Als Nächstes soll Ausseerland mit deinem bestehenden Spielstand auf jedem Speicherplatz schneller laden.
+- Danach wollen wir neue Spielstände und weitere Modkombinationen unterstützen, auch ohne Precision Farming oder Better Contracts.
+- Unser Ziel ist eine automatische Ladeoptimierung für 4×- und 16×-Karten. Auch beitretende Spieler und dedizierte Server stehen auf der Liste.
 
-Danach stehen weitere 4×-Karten, 16×-Karten und die Unterstützung von beitretenden Spielern und dedizierten Servern auf dem Plan.
+Bei gefühlt 4.320.890 Mods wird uns die Arbeit an der Kompatibilität so schnell nicht ausgehen. 😉
 
-## Ach ja, da war noch was …
+## Das Nebenprodukt funktioniert auch auf anderen Karten
 
-Eigentlich wollte ich nur die Ladezeiten großer Karten in den Griff bekommen. Dabei ist mir die Optimierung der Bildschirmraumreflexionen (SSR) dazwischengekommen.
+Eigentlich wollte ich nur die Ladezeiten großer Karten in den Griff bekommen. Dabei ist mir die automatische Anpassung der Spiegelungen (SSR) dazwischengekommen.
 
 Stehen die Spiegelungen auf **Ultra**, misst SmartVRAM die Zeit zwischen den Spielupdates. Bei Bedarf testet die Mod kurz **Hoch**. Bringt das wiederholt gleichmäßigere Spielupdates, nutzt sie Hoch für bis zu 60 Sekunden. Danach stellt sie Ultra wieder ein. Andere Ausgangsstufen und das VRAM-Budget bleiben unverändert.
 
-War ursprünglich gar nicht geplant. Bleibt drin.
+In einem [frühen Test auf Riverbend Springs](docs/benchmark.md) sank die Bilddauer am Wasser auf Hoch um rund 16 % (95. Perzentil). Die Spiegelungen sahen dabei sichtbar anders aus. War ursprünglich gar nicht geplant. Bleibt drin.
 
 <details>
 <summary>Hinweise zu den Spiegelungen</summary>

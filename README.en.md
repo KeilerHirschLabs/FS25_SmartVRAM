@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 
 > [!IMPORTANT]
-> **0.0.0.14 is a limited PC preview.** Faster loading requires the Ausseerland setup described below. Other 4× maps and 16× maps are on the roadmap.
+> **Load Ausseerland 4× faster.** The 0.0.0.14 PC preview requires the map, save and mods listed below for faster loading. Automatic reflection adjustments work independently of the map.
 
 ![SmartVRAM – a map grid turns into fields with a tractor at work.](docs/assets/smartvram-hero.webp)
 
@@ -10,22 +10,20 @@
 
 # SmartVRAM for Farming Simulator 25
 
-**Load a 4× map. 60 percent. Get coffee. Still 60 percent.**
+**Load Ausseerland 4×. 60 percent. Get coffee. Still 60 percent.**
 
-When you load a map, FS25 calculates the area and centre of each plot of land. On Ausseerland 4×, the game checks about 67 million grid cells one by one.
+In our multiplayer host test, SmartVRAM 0.0.0.13 got us into the game **nearly two minutes sooner**. The farmland calculation took 4 seconds instead of 118.
 
-SmartVRAM takes over that calculation. Its algorithm groups cells from the same plot into rectangles. That saves millions of individual lookups. The map files and their resolution stay unchanged.
-
-In our multiplayer host test on Ausseerland 4×, development build 0.0.0.13 got us into the game **nearly two minutes sooner**.
+On Ausseerland, FS25 checks about 67 million grid cells one by one to calculate the area and centre of each plot. SmartVRAM groups cells from the same plot into rectangles. The map files and their resolution stay unchanged.
 
 ## What works today?
 
-The 0.0.0.14 preview targets **Ausseerland 4× in single-player and when hosting multiplayer**. SmartVRAM runs automatically as the map loads. You don't need a map converter.
+The **0.0.0.14** preview handles this calculation on **Ausseerland 4× in single-player and when hosting multiplayer** if your setup matches. You currently need an existing save in **slot 1**, **Precision Farming** and **Better Contracts**. The mod runs automatically. Other maps load as usual.
 
 <details>
 <summary>Will .14 work with my save? Show requirements and limitations</summary>
 
-You need an existing, valid save in **slot 1** and these three active packages.
+These versions must be active.
 
 | Map and mods | Version |
 | --- | --- |
@@ -63,19 +61,21 @@ We compared one run per loader. Other loading stages and time spent waiting for 
 
 To uninstall, close FS25 and remove the ZIP from the mods folder.
 
-## What's next?
+## Roadmap
 
-For **0.0.0.15**, we're working on automatic map and save detection. The goal is to support any save slot, with or without Precision Farming and Better Contracts. We haven't released .15 yet.
+- First, we want faster loading on Ausseerland for existing saves in any slot.
+- Next up are new saves and more mod combinations, including setups without Precision Farming or Better Contracts.
+- Our goal is automatic load optimisation across 4× and 16× maps. Joining players and dedicated servers are on the list too.
 
-After that, we plan to support more 4× maps, 16× maps, joining players and dedicated servers.
+With what feels like 4,320,890 mods out there, we'll have plenty of compatibility work to keep us busy. 😉
 
-## Oh, one more thing …
+## The bonus feature works on other maps too
 
 I set out to fix long loading times on large maps. Somewhere along the way I ended up working on screen-space reflections (SSR).
 
 With reflections set to **Ultra**, SmartVRAM measures the time between game updates. If needed, it briefly tries **High**. If High consistently improves update timing, the mod uses it for up to 60 seconds before restoring Ultra. Other starting settings and the VRAM budget stay unchanged.
 
-Wasn't part of the plan. It's staying.
+In an [early test on Riverbend Springs](docs/benchmark.md), the 95th percentile frame time by the water dropped by about 16% on High. The reflections looked noticeably different. This feature wasn't part of the plan. It's staying.
 
 <details>
 <summary>Notes on reflections</summary>
