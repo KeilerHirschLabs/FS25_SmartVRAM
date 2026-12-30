@@ -3,14 +3,14 @@
 <!-- SPDX-License-Identifier: LicenseRef-SmartVRAM-Mod-1.0 -->
 <modDesc descVersion="116">
     <author>KeilerHirsch Labs</author>
-    <version>0.0.0.4</version>
+    <version>0.0.0.14</version>
     <title>
         <en>SmartVRAM (Beta)</en>
         <de>SmartVRAM (Beta)</de>
     </title>
     <description>
-        <en>Mod for Farming Simulator. SmartVRAM tests High when screen-space reflections are set to Ultra, then restores Ultra. Reflections may change during play. Free to play. Please link to the original release. See LICENSE in the ZIP.</en>
-        <de>Mod für Farming Simulator. Bei Bildschirmraumreflexionen auf Ultra testet SmartVRAM kurz die Stufe Hoch und stellt danach Ultra wieder her. Spiegelungen können sich sichtbar ändern. Kostenlos spielbar. Bitte zum Original verlinken. Lizenzhinweise in der Datei LICENSE im ZIP.</de>
+        <en>Mod for Farming Simulator 25. SmartVRAM speeds up loading on Ausseerland 4× in single-player and when hosting multiplayer. Faster loading requires save slot 1, Ausseerland 1.4.0.9, Precision Farming 1.5.3.0 and Better Contracts 1.3.0.7. Map files stay unchanged. With reflections on Ultra, the mod briefly tries High and restores Ultra. Free to play. Please link to the original release. See LICENSE in the ZIP.</en>
+        <de>Mod für Farming Simulator 25. SmartVRAM beschleunigt das Laden von Ausseerland 4× im Einzelspieler und als Multiplayer-Host. Dafür brauchst du Spielstand 1, Ausseerland 1.4.0.9, Precision Farming 1.5.3.0 und Better Contracts 1.3.0.7. Die Karte bleibt unverändert. Bei Spiegelungen auf Ultra testet die Mod kurz Hoch und stellt danach Ultra wieder ein. Kostenlos spielbar. Bitte zum Original verlinken. Siehe LICENSE in der ZIP.</de>
     </description>
     <iconFilename>icon.dds</iconFilename>
     <multiplayer supported="true"/>
@@ -19,5 +19,6 @@
         <sourceFile filename="scripts/SSR.lua"/>
         <sourceFile filename="scripts/Policy.lua"/>
         <sourceFile filename="scripts/Entry.lua"/>
+        <sourceFile filename="scripts/FarmlandLoader.lua"/>
     </extraSourceFiles>
 </modDesc>

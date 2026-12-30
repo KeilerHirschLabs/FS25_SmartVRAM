@@ -19,7 +19,8 @@ https://github.com/KeilerHirschLabs/FS25_SmartVRAM/releases
 
 2  SmartVRAM Mod License 1.0 (source available)
    LICENSES/LicenseRef-SmartVRAM-Mod-1.0.txt
-   scripts/Entry.lua, scripts/Policy.lua, scripts/SSR.lua
+   scripts/Entry.lua, scripts/Policy.lua, scripts/SSR.lua,
+   scripts/FarmlandLoader.lua (source modules in mod/farmland/)
    modDesc.xml, icon.dds (see icon.dds.license)
 
 The paths above are relative to the installable ZIP. In the source tree

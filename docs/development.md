@@ -10,6 +10,7 @@ Run these commands from the repository root with Lua 5.1 and Python 3.12. They r
 ```sh
 lua tests/runtime.lua
 lua tests/policy.lua
+lua tests/farmland.lua
 python -B tools/build.py
 ```
 
@@ -26,6 +27,12 @@ To try it independently, copy these three files into an empty directory, preserv
 - `LICENSES/EUPL-1.2.txt`
 
 Run `lua tests/runtime.lua --core-only` from that directory. The test uses an in-memory numeric setting. See the [licence map](../LICENSE) before distributing other components.
+
+## Farmland loading
+
+The builder bundles the [farmland modules](../mod/farmland/) into `scripts/FarmlandLoader.lua`. The loader checks the game mode, save slot, map and active mod files against the [supported profile](../mod/farmland/profile.lua). It runs in single-player or on a player host. Joining clients and dedicated servers keep the standard loader.
+
+For each rectangle, the mod checks how many cells share a farmland ID. It counts a uniform rectangle in one step and subdivides mixed areas or reads individual cells. Before applying the results, the loader checks the plot definitions and raster data. If a check fails during preparation, FS25 uses its original loader. Once SmartVRAM starts applying changes, it never runs a second loader on the same data.
 
 ## Adaptive reflections
 

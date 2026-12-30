@@ -12,7 +12,7 @@ The Lua code, test fixtures, build scripts and procedurally generated DDS icon w
 | Component | Terms |
 | --- | --- |
 | [Runtime library](../mod/scripts/Runtime.lua), tests, build script and project documentation marked EUPL-1.2 | [EUPL-1.2](../LICENSES/EUPL-1.2.txt) |
-| Entry.lua, Policy.lua, SSR.lua, modDesc.xml, [icon](../mod/icon.dds.license) and [icon generator](../tools/generate_icon.py) | [SmartVRAM Mod License 1.0](../LICENSES/LicenseRef-SmartVRAM-Mod-1.0.txt) |
+| Entry.lua, Policy.lua, SSR.lua, [farmland loader](../mod/farmland/), modDesc.xml, [icon](../mod/icon.dds.license) and [icon generator](../tools/generate_icon.py) | [SmartVRAM Mod License 1.0](../LICENSES/LicenseRef-SmartVRAM-Mod-1.0.txt) |
 | Cover image | [Separate artwork notice](../LICENSES/LicenseRef-SmartVRAM-Artwork.txt) |
 
 The ZIP includes the [licence map](../LICENSE), both applicable texts and the icon notice. The runtime has no dependency on the other SmartVRAM modules. Its redistribution rights remain intact. Permission to share it alone does not grant permission to mirror the complete ZIP.
