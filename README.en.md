@@ -73,7 +73,7 @@ After that, we plan to support more 4× maps, 16× maps, joining players and ded
 
 I set out to fix long loading times on large maps. Somewhere along the way I ended up working on screen-space reflections (SSR).
 
-With reflections set to **Ultra**, SmartVRAM briefly tries **High**. If game updates become more consistent, it uses High for up to 60 seconds before restoring Ultra. Other starting settings and the VRAM budget stay unchanged.
+With reflections set to **Ultra**, SmartVRAM measures the time between game updates. If needed, it briefly tries **High**. If High consistently improves update timing, the mod uses it for up to 60 seconds before restoring Ultra. Other starting settings and the VRAM budget stay unchanged.
 
 Wasn't part of the plan. It's staying.
 

@@ -73,7 +73,7 @@ Danach stehen weitere 4×-Karten, 16×-Karten und die Unterstützung von beitret
 
 Eigentlich wollte ich nur die Ladezeiten großer Karten in den Griff bekommen. Dabei ist mir die Optimierung der Bildschirmraumreflexionen (SSR) dazwischengekommen.
 
-Stehen die Spiegelungen auf **Ultra**, testet SmartVRAM kurz **Hoch**. Laufen die Spielupdates damit gleichmäßiger, nutzt die Mod Hoch für bis zu 60 Sekunden. Danach stellt sie Ultra wieder ein. Andere Ausgangsstufen und das VRAM-Budget bleiben unverändert.
+Stehen die Spiegelungen auf **Ultra**, misst SmartVRAM die Zeit zwischen den Spielupdates. Bei Bedarf testet die Mod kurz **Hoch**. Bringt das wiederholt gleichmäßigere Spielupdates, nutzt sie Hoch für bis zu 60 Sekunden. Danach stellt sie Ultra wieder ein. Andere Ausgangsstufen und das VRAM-Budget bleiben unverändert.
 
 War ursprünglich gar nicht geplant. Bleibt drin.
 
