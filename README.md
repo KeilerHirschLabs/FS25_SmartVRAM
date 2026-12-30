@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 
 > [!IMPORTANT]
-> **Ausseerland 4× schneller laden.** Die PC-Vorabversion 0.0.0.14 unterstützt dafür die unten genannte Kombination aus Karte, Spielstand und Mods. Die automatische Anpassung der Spiegelungen funktioniert unabhängig von der Karte.
+> **Kürzere Ladezeiten auf der 4×-Karte Ausseerland.** Die PC-Vorabversion 0.0.0.14 unterstützt dafür die unten genannte Kombination aus Karte, Spielstand und Mods. Die automatische Anpassung der Spiegelungen funktioniert unabhängig von der Karte.
 
 ![SmartVRAM – ein Kartenraster geht in Felder über. Rechts arbeitet ein Traktor.](docs/assets/smartvram-hero.webp)
 

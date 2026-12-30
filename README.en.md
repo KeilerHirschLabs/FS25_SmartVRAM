@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 
 > [!IMPORTANT]
-> **Load Ausseerland 4× faster.** The 0.0.0.14 PC preview requires the map, save and mods listed below for faster loading. Automatic reflection adjustments work independently of the map.
+> **Shorter loading times on the 4× map Ausseerland.** The 0.0.0.14 PC preview requires the map, save and mods listed below for faster loading. Automatic reflection adjustments work independently of the map.
 
 ![SmartVRAM – a map grid turns into fields with a tractor at work.](docs/assets/smartvram-hero.webp)
 
