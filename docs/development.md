@@ -32,7 +32,7 @@ Run `lua tests/runtime.lua --core-only` from that directory. The test uses an in
 
 The builder bundles the [farmland modules](../mod/farmland/) into `scripts/FarmlandLoader.lua`. The loader checks the game mode, save slot, map and active mod files against the [supported profile](../mod/farmland/profile.lua). It runs in single-player or on a player host. Joining clients and dedicated servers keep the standard loader.
 
-The .15 candidate accepts existing saves in standard numbered folders under the active profile. A supplied slot index must agree with the directory. The host checks saved data in that directory. The Ausseerland, Precision Farming and Better Contracts requirements still apply.
+Version 0.0.0.15 accepts existing saves in standard numbered folders under the active profile. A supplied slot index must agree with the directory. The host checks saved data in that directory. The Ausseerland, Precision Farming and Better Contracts requirements still apply.
 
 For each rectangle, the mod checks how many cells share a farmland ID. It counts a uniform rectangle in one step and subdivides mixed areas or reads individual cells. A normal refusal during preparation can return to the previous loader while the context and manager checks remain valid. Unexpected exceptions, a detected change during preparation or an error after takeover stop the attempt without replay. The checks cover direct manager fields and the four initially empty farmland collections. They cannot detect all side effects in other mods.
 
