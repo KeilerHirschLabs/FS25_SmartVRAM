@@ -28,11 +28,21 @@ To try it independently, copy these three files into an empty directory, preserv
 
 Run `lua tests/runtime.lua --core-only` from that directory. The test uses an in-memory numeric setting. See the [licence map](../LICENSE) before distributing other components.
 
+## Ladeoptimierung
+
+Version 0.0.0.15 beschleunigt die Grundstücksberechnung auf Ausseerland 4× 1.4.0.9 mit Precision Farming 1.5.3.0 und Better Contracts 1.3.0.7. Einzelspieler und Multiplayer-Hosts können jeden normalen Speicherplatz mit einem bestehenden Spielstand nutzen. Am Host müssen die Rabatte deaktiviert sein und die gespeicherten Grundstücks- und PF-Daten zur Karte passen. SmartVRAM prüft auch die aktiven Dateien. Weitere Mods können das Ergebnis beeinflussen.
+
+Die Meldung `[SmartVRAM] Farmland applied (local)` oder `[SmartVRAM] Farmland applied (host)` in der `log.txt` bestätigt, dass die Mod die Berechnung übernommen hat. Eine kürzere Ladezeit allein belegt das nicht. Auf anderen Karten, bei neuen Spielständen, auf beitretenden Clients und auf dedizierten Servern bleibt der normale Grundstückslader aktiv.
+
+Die freie Slotwahl wurde offline geprüft. Bei unerwarteten Fehlern während der Übernahme kann der Ladevorgang abbrechen. SmartVRAM startet in diesem Fall keinen zweiten Durchlauf. Die Anpassung der Spiegelungen ist unabhängig davon. Der Wechsel kann sichtbar sein. Vermeide andere Mods, die dieselbe Einstellung verändern.
+
 ## Farmland loading
 
 The builder bundles the [farmland modules](../mod/farmland/) into `scripts/FarmlandLoader.lua`. The loader checks the game mode, save slot, map and active mod files against the [supported profile](../mod/farmland/profile.lua). It runs in single-player or on a player host. Joining clients and dedicated servers keep the standard loader.
 
-Version 0.0.0.15 accepts existing saves in standard numbered folders under the active profile. A supplied slot index must agree with the directory. The host checks saved data in that directory. The Ausseerland, Precision Farming and Better Contracts requirements still apply.
+Version 0.0.0.15 supports Ausseerland 4× 1.4.0.9 with Precision Farming 1.5.3.0 and Better Contracts 1.3.0.7. It accepts existing saves in standard numbered folders under the active profile. A supplied slot index must agree with the directory. Hosts need discounts turned off and matching farmland and PF data. Other mods may interfere. New saves and other maps use the standard farmland loader.
+
+Save slot selection was tested offline. Look for `[SmartVRAM] Farmland applied (local)` or `[SmartVRAM] Farmland applied (host)` in `log.txt` to confirm that the mod handled the calculation. A faster load alone doesn't confirm this. Reflection adjustments work independently. They can be visible. Avoid other mods controlling the same setting.
 
 For each rectangle, the mod checks how many cells share a farmland ID. It counts a uniform rectangle in one step and subdivides mixed areas or reads individual cells. A normal refusal during preparation can return to the previous loader while the context and manager checks remain valid. Unexpected exceptions, a detected change during preparation or an error after takeover stop the attempt without replay. The checks cover direct manager fields and the four initially empty farmland collections. They cannot detect all side effects in other mods.
 

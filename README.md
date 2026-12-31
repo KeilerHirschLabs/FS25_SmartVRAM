@@ -7,39 +7,21 @@
 
 # SmartVRAM für LS25
 
-**SmartVRAM verkürzt die Ladezeit auf der 4×-Karte Ausseerland.** Mit Version 0.0.0.15 kannst du deinen bestehenden Spielstand auf jedem normalen Speicherplatz laden.
+**SmartVRAM verkürzt die Ladezeit in LS25.** Die Mod berechnet Grundstücksflächen und Mittelpunkte schneller, ohne die Karte zu verändern. Aktuell greift die Ladeoptimierung nur auf [einer 4×-Karte](docs/development.md#ladeoptimierung).
 
-Bei 60 Prozent konnte ich früher in Ruhe Kaffee holen. Im [Host-Test mit 0.0.0.13](docs/benchmark.md) war ich knapp zwei Minuten früher im Spiel. Die Grundstücksberechnung dauerte 4 statt 118 Sekunden.
+Bei 60 % hatte ich früher Zeit für einen Kaffee. In meinem [Host-Test mit Version 0.0.0.13](docs/benchmark.md) war ich knapp zwei Minuten früher im Spiel. Die Grundstücksberechnung dauerte 4 statt 118 Sekunden.
 
-Statt rund 67 Millionen Punkte einzeln abzufragen, fasst SmartVRAM Bereiche desselben Grundstücks zu Rechtecken zusammen. Die Karte und ihre Auflösung bleiben unverändert.
+## Installation
 
-## Was brauche ich?
+LS25 schließen und Spielstand sichern. [FS25_SmartVRAM.zip](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/releases/download/v0.0.0.15/FS25_SmartVRAM.zip) ungeöffnet in `Dokumente\My Games\FarmingSimulator2025\mods` legen. Alte ZIP ersetzen und die Mod beim Laden aktivieren.
 
-- Ausseerland 4× **1.4.0.9**, Precision Farming **1.5.3.0** und Better Contracts **1.3.0.7**.
-- Einen bestehenden Spielstand im Einzelspieler oder als Multiplayer-Host. Am Host müssen die Rabatte in Better Contracts aus sein.
+## Nebenbei entdeckt
 
-LS25 schließen, Spielstand sichern und die alte Mod ersetzen. [FS25_SmartVRAM.zip](https://github.com/KeilerHirschLabs/FS25_SmartVRAM/releases/download/v0.0.0.15/FS25_SmartVRAM.zip) ungeöffnet in `Dokumente\My Games\FarmingSimulator2025\mods` legen. Beim Laden **SmartVRAM (Beta)** aktivieren. Fertig.
-
-<details>
-<summary>Woran erkenne ich, dass es funktioniert?</summary>
-
-In der `log.txt` steht `[SmartVRAM] Farmland applied (local)` oder `[SmartVRAM] Farmland applied (host)`.
-
-SmartVRAM prüft die aktiven Dateien und am Host die gespeicherten Grundstücks- und PF-Daten. Andere Mods können dazwischenfunken. Neue Spielstände, andere Karten, beitretende Spieler und dedizierte Server nutzen den normalen Grundstückslader.
-
-Bei einem unerwarteten Fehler kann das Laden abbrechen. SmartVRAM startet dann keinen zweiten Durchlauf. Die freie Slotwahl habe ich offline geprüft.
-
-</details>
-
-## Und die Spiegelungen?
-
-Die wollte ich gar nicht anfassen. Jetzt passt SmartVRAM sie auch auf anderen Karten an. Stehen die Spiegelungen auf **Ultra**, probiert SmartVRAM bei Bedarf **Hoch** aus. Läuft das Spiel damit gleichmäßiger, bleibt die Einstellung bis zu 60 Sekunden aktiv. Danach stellt die Mod Ultra wieder ein. Der Wechsel kann sichtbar sein. Bitte keine zweite Mod parallel die Spiegelungen regeln lassen.
+Stehen die Spiegelungen auf **Ultra**, testet SmartVRAM bei Bedarf kurz **Hoch**. Läuft das Spiel damit gleichmäßiger, bleibt die Einstellung bis zu 60 Sekunden aktiv. Danach stellt die Mod Ultra wieder ein. Funktioniert unabhängig von der Karte.
 
 ## Roadmap
 
-Weitere 4×- und 16×-Karten, neue Spielstände, Multiplayer-Clients und dedizierte Server. Auch ohne Precision Farming und Better Contracts.
-
-Und dann wären da noch die gefühlt 4.320.890 anderen Mods. 😉
+Mehr 4×-Karten, 16×-Karten, neue Spielstände, beitretende Spieler und dedizierte Server. Und die gefühlt 4.320.890 anderen Mods. 😉
 
 ## Kostenlos. Aber nicht herrenlos.
 
