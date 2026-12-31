@@ -158,8 +158,9 @@ return function(g,c,p,stock,raw)
     local dir=c.directory
     local fields,points,live
     local api={}
+    local admitted=false
     function api.current()
-        return c.current() and not c.invalid and m==g.g_farmlandManager
+        local valid=c.compatible(g,m,p) and c.current() and not c.invalid and m==g.g_farmlandManager
             and mission==g.g_currentMission and terrain==g.g_terrainNode
             and fm==g.FarmlandManager and fm.NO_OWNER_FARM_ID==0
             and c.entry==fm.loadFarmlandData and c.entry==m.loadFarmlandData
@@ -167,7 +168,9 @@ return function(g,c,p,stock,raw)
             and type(pf)=="table" and statistics(g)==pf and next(pf)==nil
             and (not c.host or (dir and type(importer)=="function"
                 and importer==fm.loadFromXMLFile and importer==m.loadFromXMLFile))
-            and c.compatible(g,m,p) and c.current()
+        if admitted and not valid then error("SmartVRAM: previously accepted profile changed",0) end
+        if valid then admitted=true end
+        return valid
     end
     function api.begin(manager,base,xml,entry,handle,ids,permit)
         if manager~=m or base~=stock or xml~=raw or entry~=c.entry or #ids~=p.count

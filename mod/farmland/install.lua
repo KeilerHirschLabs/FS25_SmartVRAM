@@ -11,7 +11,7 @@ return function(g)
     local generation=(g.SmartVRAMFarmlandGeneration or 0)+1
     local p=profile.profile()
     local deps={native=native,geometry=geometry,aggregate=aggregate,profile=p}
-    local outer,inner,active,sealed,retired,used,failed
+    local outer,inner,active,sealed,retired,used,failed,busy
     local function log(message)
         pcall(g.print,"[SmartVRAM] "..message)
     end
@@ -42,7 +42,10 @@ return function(g)
                 and m.loadFarmlandData==entry and fm.loadFarmlandData==entry
         end
         function c.seal()
-            assert(not sealed and c.current(),"SmartVRAM: invalid load boundary")
+            -- All callback-based checks have just run inside the protected
+            -- attempt. No callback between the last check and this assignment.
+            assert(busy==m and not sealed and not failed and active==c and not c.invalid
+                and not retired,"SmartVRAM: invalid load boundary")
             sealed=m
         end
         return c
@@ -54,6 +57,7 @@ return function(g)
         if not allowed then return nil,status and ("identity-"..status) or "scope" end
         local checks=guard(g,c,p,baseInner,raw)
         if not checks.current() then return nil,"context" end
+        c.checks=checks
         local batch,reason=terrain.prepare(g,deps,m,baseInner,raw,checks,c.host and c.compatible)
         if not batch then return nil,reason end
         return batch,checks
@@ -62,12 +66,20 @@ return function(g)
     -- Snapshot direct fields and check the four initially empty collections.
     -- No rollback: exceptions or a changed manager must stop this load.
     local function attempt(c,m,raw)
+        if not terrain.fresh(m) then return false end
         local snapshot={}
         for key,value in next,m do snapshot[key]=value end
+        assert(c.current(),"SmartVRAM: initial context changed")
         local batch,checks=prepare(c,m,raw)
         if not batch and type(checks)~="string" then error("SmartVRAM: unknown refusal",0) end
         if not batch and checks~="scope" then log("Farmland original ("..checks..")") end
-        if not c.current() or not terrain.fresh(m) then error("SmartVRAM: load context changed",0) end
+        -- Revalidate even on an early budget/profile refusal. A previously
+        -- accepted guard must still hold before *either* loader can proceed.
+        local gate=c.checks
+        if gate and gate.layerCurrent then assert(gate.layerCurrent(),"SmartVRAM: layer changed") end
+        if gate then assert(gate.current(),"SmartVRAM: profile changed")
+        else assert(c.current(),"SmartVRAM: load context changed") end
+        assert(not failed and not c.invalid and terrain.fresh(m),"SmartVRAM: dirty preparation")
         for key,value in next,snapshot do
             local now=rawget(m,key)
             -- Table keys compare by identity, even with a custom __eq.
@@ -76,16 +88,32 @@ return function(g)
         for key in next,m do
             if snapshot[key]==nil then error("SmartVRAM: manager changed",0) end
         end
-        return batch,checks
+        if not batch then return false end
+        terrain.apply(g,m,raw,batch,checks)
+        return true
     end
 
     local function checkEntry(m)
         if failed and failed==m then error("SmartVRAM: previous preparation failed",0) end
         if sealed and sealed==m then error("SmartVRAM: repeated load after apply boundary",0) end
-        if active and active.preparing and active.manager==m then
-            active.invalid=true
+        if busy and busy==m then
+            failed=m
             error("SmartVRAM: recursive preparation",0)
         end
+    end
+
+    -- Include context selection itself: role and profile getters can call
+    -- back into either hook. Leave predecessor calls outside pcall for yields.
+    local function protected(m,fn,...)
+        busy=m
+        local ok,result=pcall(fn,...)
+        busy=nil
+        if not ok or (failed and failed==m) then
+            failed=m
+            if not ok then error(result,0) end
+            error("SmartVRAM: nested load refused",0)
+        end
+        return result
     end
 
     inner=function(m,...)
@@ -97,23 +125,10 @@ return function(g)
             return baseInner(m,...)
         end
         c.seen=true
-        if not c.current() or not terrain.fresh(m) then
+        if not protected(m,attempt,c,m,(...)) then
             c.invalid=true
             return baseInner(m,...)
         end
-        c.preparing=true
-        local ok,batch,checks=pcall(attempt,c,m,(...))
-        c.preparing=false
-        if not ok then
-            c.invalid,failed=true,m
-            error(batch,0)
-        end
-        if not batch then
-            c.invalid=true
-            return baseInner(m,...)
-        end
-        -- Never call the predecessor after wrapping XML, even on an exception.
-        terrain.apply(g,m,(...),batch,checks)
         log(c.host and "Farmland applied (host)" or "Farmland applied (local)")
         return true
     end
@@ -127,7 +142,7 @@ return function(g)
         if active then active.invalid=true end
         if used or retired then return baseOuter(m,...) end
         used=true
-        local c=selectContext(m)
+        local c=protected(m,selectContext,m)
         if not c then return baseOuter(m,...) end
         active=c
         return finish(baseOuter(m,...))

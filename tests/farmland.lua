@@ -84,18 +84,34 @@ assert(not directory(3,nil) and not directory("3.0","C:/Profile/savegame3"))
 -- A small prepare double exercises the real dispatch without a map or save.
 local terrain=unit("terrain")
 local function attempt(mode)
-    local fm,stock,marker={},0,{}
+    local fm,stock,marker,stats={NO_OWNER_FARM_ID=0},0,{},{}
     local m=setmetatable({numberOfBits=8,localMapWidth=0,localMapHeight=0,farmlandMapping={},
         farmlands={},sortedFarmlands={},sortedFarmlandIds={}},{__index=fm})
     local info={isValid=true,savegameIndex=3,savegameDirectory="C:/Profile/savegame3"}
-    local mission={missionInfo=info,missionDynamicInfo={isMultiplayer=false}}
+    local mission={missionInfo=info,missionDynamicInfo={isMultiplayer=true}}
+    function mission:getIsServer() return true end
+    function mission:getIsClient() return true end
+    function fm:loadFromXMLFile() end
     function fm:loadMapData() return self:loadFarmlandData(9) end
     function fm:loadFarmlandData() stock=stock+1;return nil,false,17,nil end
-    local deps={profile={saveDirectory=profile.saveDirectory,inScope=function() return true end,
-        profile=profile.profile,compatible=function() return true end},
-        guard=function(_,c) return {current=c.current,seal=c.seal} end,
+    local deps={profile={saveDirectory=profile.saveDirectory,
+        profile=profile.profile,hostCompatible=function() return true end},
+        guard=unit("guard"),
         terrain={fresh=terrain.fresh}}
-    function deps.terrain.prepare()
+    local reads,final=0,false
+    local function getRoot()
+        reads=reads+1
+        if (mode=="firstRecursion" and reads==1) or (mode=="innerRecursion" and reads==2)
+            or (mode=="finalRecursion" and final) then m:loadFarmlandData(9) end
+        if (mode=="firstThrow" and reads==1) or (mode=="innerThrow" and reads==2)
+            or (mode=="finalThrow" and final) then m.farmlands[7]=true;error(marker,0) end
+        return root.getUserProfileAppPath()
+    end
+    function deps.terrain.prepare(_,_,_,_,_,checks)
+        if mode=="pf" then stats[1]={} end
+        if mode=="importer" then fm.loadFromXMLFile=function() end end
+        if mode=="resize" then checks.layerCurrent=function() return false end end
+        if mode=="finalRecursion" or mode=="finalThrow" then final=true;return {} end
         if mode=="throw" then m.localMap=71;error(marker,0) end
         if mode=="cleanThrow" then error(marker,0) end
         if mode=="dirty" then m.farmlands[2]=true end
@@ -108,20 +124,25 @@ local function attempt(mode)
     function deps.terrain.apply(_,_,_,_,checks) checks.seal();error(marker,0) end
     local code=assert(loadfile("mod/farmland/install.lua"))
     setfenv(code,setmetatable(deps,{__index=_G}))
+    if mode=="initialPF" then stats[1]={} end
     code()({FarmlandManager=fm,g_currentMission=mission,g_farmlandManager=m,
-        getUserProfileAppPath=root.getUserProfileAppPath,addModEventListener=function() end,print=function() end})
+        g_precisionFarming={farmlandStatistics={statisticsByFarmland=stats}},
+        getUserProfileAppPath=getRoot,addModEventListener=function() end,print=function() end})
     local inner=fm.loadFarmlandData
     fm.loadFarmlandData=function(...) return inner(...) end
     local result=pack(pcall(m.loadMapData,m))
-    if mode=="clean" then
+    if mode=="clean" or mode=="initialPF" then
         assert(stock==1 and result.n==5 and result[1] and result[3]==false and result[4]==17)
     else
         assert(not result[1] and stock==0,mode)
-        if mode=="throw" or mode=="cleanThrow" or mode=="sealed" then assert(result[2]==marker) end
+        if mode=="throw" or mode:find("Throw") or mode=="sealed" then assert(result[2]==marker) end
+        if mode:find("Recursion") then assert(tostring(result[2]):find("recursive preparation"),mode) end
         assert(not pcall(m.loadMapData,m) and stock==0,mode)
     end
 end
-for _,mode in ipairs({"clean","throw","cleanThrow","dirty","replace","switch","recursion","sealed"}) do
+for _,mode in ipairs({"clean","throw","cleanThrow","dirty","replace","switch","recursion","sealed",
+    "firstRecursion","innerRecursion","finalRecursion","firstThrow","innerThrow","finalThrow",
+    "initialPF","pf","importer","resize"}) do
     attempt(mode)
 end
 print("PASS farmland geometry, coverage, slot identity, preparation failures, fallback and teardown")

@@ -100,6 +100,11 @@ function Loader.prepare(g, deps, manager, stock, raw, checks, host)
     if not mapper or width ~= profile.side or g.getBitVectorMapNumChannels(handle) ~= 8 then
         return nil, "unsupported layer"
     end
+    function checks.layerCurrent()
+        local w,h=g.getBitVectorMapSize(handle)
+        return w==width and h==height and g.getBitVectorMapNumChannels(handle)==8
+            and g.getInfoLayerFromTerrain(terrain,"farmlands")==handle
+    end
     local stable, reason = checks.begin(manager, stock, raw, entry, handle, ids, permit)
     if not stable then return nil, reason end
     local reader, why = deps.native.open(g, {
@@ -127,23 +132,26 @@ function Loader.prepare(g, deps, manager, stock, raw, checks, host)
         if not (record.ha > 0 and record.ha < math.huge) then return nil, "invalid area" end
     end
     if not eligible(g, manager, mission, profile, host) or terrain ~= g.g_terrainNode
-        or manager.loadFarmlandData ~= entry or handle ~= g.getInfoLayerFromTerrain(terrain, "farmlands")
-        or stable() ~= true then return nil, "layer or mission changed" end
+        or manager.loadFarmlandData ~= entry or handle ~= g.getInfoLayerFromTerrain(terrain, "farmlands") then
+        error("SmartVRAM: layer or mission changed",0)
+    end
+    if stable() ~= true then
+        if reads.stop then return nil, reads.stop end
+        error("SmartVRAM: layer verification changed",0)
+    end
     local endWidth, endHeight = g.getBitVectorMapSize(handle)
     if endWidth ~= width or endHeight ~= height or g.getBitVectorMapNumChannels(handle) ~= 8 then
-        return nil, "layer dimensions changed"
+        error("SmartVRAM: layer dimensions changed",0)
     end
     local current = definitions(g, raw, profile)
-    if not current then return nil, "XML changed" end
+    if not current then error("SmartVRAM: XML changed",0) end
     for i, id in ipairs(ids) do
-        if current[i] ~= id then return nil, "XML changed" end
+        if current[i] ~= id then error("SmartVRAM: XML changed",0) end
     end
     -- No additional pixel probes. Recheck the live dispatch and layer after
     -- the final XML/clock calls and again inside the owned wrapper.
     local function boundary()
-        local w,h=g.getBitVectorMapSize(handle)
-        return w==width and h==height and g.getBitVectorMapNumChannels(handle)==8
-            and g.getInfoLayerFromTerrain(terrain,"farmlands")==handle
+        return checks.layerCurrent()
             and eligible(g,manager,mission,profile,host)
             and checks.current() and generation==g.SmartVRAMFarmlandGeneration
             and terrain==g.g_terrainNode and mission==g.g_currentMission
@@ -153,7 +161,7 @@ function Loader.prepare(g, deps, manager, stock, raw, checks, host)
             and class.NO_OWNER_FARM_ID==0 and Loader.fresh(manager)
     end
     if not within(true) then return nil, reads.stop end
-    if not boundary() then return nil, "final context changed" end
+    if not boundary() then error("SmartVRAM: final context changed",0) end
     return {handle = handle, ids = ids, shape = shape.byId, data = data, reads = reads,
         width = width, height = height, price = profile.price, boundary = boundary}
 end

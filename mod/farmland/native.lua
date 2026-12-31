@@ -54,8 +54,8 @@ local function reader(env,cfg)
         return nil,"native query API unavailable"
     end
     local w,h=sizeFn(cfg.handle)
-    if w~=W or h~=H then return nil,"native raster size differs" end
-    if bitsFn(cfg.handle)~=bits then return nil,"native channel count differs" end
+    if w~=W or h~=H then error("SmartVRAM: native raster size changed",0) end
+    if bitsFn(cfg.handle)~=bits then error("SmartVRAM: native channel count changed",0) end
     local cell=T/W
     if not finite(cell) or cell<=0 then return nil,"invalid cell size" end
     local half=T*0.5
