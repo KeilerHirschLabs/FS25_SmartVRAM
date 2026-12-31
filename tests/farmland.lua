@@ -66,4 +66,62 @@ for _,server in ipairs({true,false}) do
     listener:deleteMap()
     assert(fm.loadMapData==previous and fm.loadFarmlandData==foreign)
 end
-print("PASS farmland checksum, geometry, coverage, identity, fallback and teardown")
+local root={getUserProfileAppPath=function() return "C:\\Profile\\" end}
+local function directory(index,path)
+    return profile.saveDirectory(root,{isValid=true,savegameIndex=index,savegameDirectory=path})
+end
+for _,i in ipairs({1,3,12,20}) do
+    local dir="C:/Profile/savegame"..i
+    assert(directory(i,dir.."/")==dir and directory(nil,dir)==dir)
+    assert(directory(tostring(i),dir:gsub("/","\\"))==dir)
+end
+for _,dir in ipairs({"C:/Profile/savegame1","C:/Profile/savegame03","C:/Other/savegame3",
+    "C:/Profile/../Profile/savegame3","C:/Profile/savegame3/extra","C:/Profile/savegame0"}) do
+    assert(not directory(3,dir))
+end
+assert(not directory(3,nil) and not directory("3.0","C:/Profile/savegame3"))
+
+-- A small prepare double exercises the real dispatch without a map or save.
+local terrain=unit("terrain")
+local function attempt(mode)
+    local fm,stock,marker={},0,{}
+    local m=setmetatable({numberOfBits=8,localMapWidth=0,localMapHeight=0,farmlandMapping={},
+        farmlands={},sortedFarmlands={},sortedFarmlandIds={}},{__index=fm})
+    local info={isValid=true,savegameIndex=3,savegameDirectory="C:/Profile/savegame3"}
+    local mission={missionInfo=info,missionDynamicInfo={isMultiplayer=false}}
+    function fm:loadMapData() return self:loadFarmlandData(9) end
+    function fm:loadFarmlandData() stock=stock+1;return nil,false,17,nil end
+    local deps={profile={saveDirectory=profile.saveDirectory,inScope=function() return true end,
+        profile=profile.profile,compatible=function() return true end},
+        guard=function(_,c) return {current=c.current,seal=c.seal} end,
+        terrain={fresh=terrain.fresh}}
+    function deps.terrain.prepare()
+        if mode=="throw" then m.localMap=71;error(marker,0) end
+        if mode=="cleanThrow" then error(marker,0) end
+        if mode=="dirty" then m.farmlands[2]=true end
+        if mode=="replace" then m.sortedFarmlands={} end
+        if mode=="switch" then info.savegameIndex=5;info.savegameDirectory="C:/Profile/savegame5" end
+        if mode=="recursion" then m:loadFarmlandData(9) end
+        if mode=="sealed" then return {} end
+        return nil,"declined"
+    end
+    function deps.terrain.apply(_,_,_,_,checks) checks.seal();error(marker,0) end
+    local code=assert(loadfile("mod/farmland/install.lua"))
+    setfenv(code,setmetatable(deps,{__index=_G}))
+    code()({FarmlandManager=fm,g_currentMission=mission,g_farmlandManager=m,
+        getUserProfileAppPath=root.getUserProfileAppPath,addModEventListener=function() end,print=function() end})
+    local inner=fm.loadFarmlandData
+    fm.loadFarmlandData=function(...) return inner(...) end
+    local result=pack(pcall(m.loadMapData,m))
+    if mode=="clean" then
+        assert(stock==1 and result.n==5 and result[1] and result[3]==false and result[4]==17)
+    else
+        assert(not result[1] and stock==0,mode)
+        if mode=="throw" or mode=="cleanThrow" or mode=="sealed" then assert(result[2]==marker) end
+        assert(not pcall(m.loadMapData,m) and stock==0,mode)
+    end
+end
+for _,mode in ipairs({"clean","throw","cleanThrow","dirty","replace","switch","recursion","sealed"}) do
+    attempt(mode)
+end
+print("PASS farmland geometry, coverage, slot identity, preparation failures, fallback and teardown")

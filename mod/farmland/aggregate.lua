@@ -6,7 +6,8 @@
 -- the exact half-open rectangle [x,x+w) x [z,z+h), or nil,nil if unavailable.
 -- The caller must independently verify that both counts cover exactly these
 -- cells and use the same immutable raster as point(). No sampling shortcut.
--- A malformed result, failed callback, or exhausted budget returns no stats.
+-- Bad results and budget limits decline the attempt. Exceptions propagate
+-- to the loader so a throwing callback cannot silently trigger a replay.
 local M = {}
 local MAX_EXACT = 9007199254740991
 local function int(n, min, max)
@@ -78,8 +79,7 @@ function M.collect(cfg)
     local function point(x,z)
         if pointQueries>=maxPoints then return nil,"point query budget" end
         pointQueries=pointQueries+1
-        local ok,id=pcall(cfg.point,x,z)
-        if not ok then return nil,"point error" end
+        local id=cfg.point(x,z)
         if not int(id,0,limit) then return nil,"invalid point value" end
         return id
     end
@@ -123,8 +123,7 @@ function M.collect(cfg)
         if id==nil then return false,err end
         rectQueries=rectQueries+1
         queryCoverage=queryCoverage+area
-        local ok,matched,covered=pcall(oracle,x,z,w,h,id)
-        if not ok then return false,"oracle error" end
+        local matched,covered=oracle(x,z,w,h,id)
         if covered~=area then return false,"invalid oracle coverage" end
         -- The independently sampled point belongs to the rectangle, so count
         -- zero is inconsistent even if the native filter did return a number.

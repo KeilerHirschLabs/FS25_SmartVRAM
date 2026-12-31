@@ -8,7 +8,7 @@ function A.profile()
         key="ausseerland-sp", mapMod="FS25_ausseerland",
         mapId="FS25_ausseerland.Auseerland", mapVersion="1.4.0.9",
         mapHash="333904d1815d801d01388f3689cc8e79",
-        pfVersion="1.5.3.0", slot=1, side=8192, metres=4096,
+        pfVersion="1.5.3.0", side=8192, metres=4096,
         count=204, price=37000
     }
 end
@@ -22,16 +22,22 @@ function A.inScope(g, manager)
         and g.g_dedicatedServerInfo==nil and g.g_dedicatedServer==nil
 end
 
-local function sameSlot(info, number)
-    local folder = info.savegameDirectory
-    if info.savegameIndex==nil and folder==nil then return false end
-    if info.savegameIndex~=nil and tonumber(info.savegameIndex)~=number then return false end
-    if folder~=nil then
-        if type(folder)~="string" then return false end
-        local slot = ("/"..folder:gsub("\\","/"):lower()):match("/savegame(%d+)/*$")
-        if slot~=tostring(number) then return false end
-    end
-    return true
+-- Only existing saves directly under the active profile. Never construct a
+-- file path from the index, or guess a slot when the directory is absent.
+function A.saveDirectory(g,info)
+    if not info or info.isValid~=true or type(g.getUserProfileAppPath)~="function" then return end
+    local root=g.getUserProfileAppPath()
+    local dir=info.savegameDirectory
+    if type(root)~="string" or type(dir)~="string" then return end
+    root=root:gsub("\\","/"):gsub("/+$","")
+    dir=dir:gsub("\\","/"):gsub("/+$","")
+    local parent,digits=dir:lower():match("^(.+)/savegame([1-9]%d*)$")
+    if not parent or parent~=root:lower() then return end
+    local slot=tonumber(digits)
+    if not slot or slot>9007199254740991 then return end
+    local index=info.savegameIndex
+    if index~=nil and index~=slot and index~=digits then return end
+    return dir
 end
 
 local function sameMap(m, profile)
@@ -69,7 +75,7 @@ end
 function A.compatible(g, manager, profile)
     local m = g.g_currentMission
     if not (A.inScope(g,manager) and sameMap(m,profile)
-        and m.terrainSize==profile.metres and sameSlot(m.missionInfo,profile.slot)) then return false end
+        and m.terrainSize==profile.metres and A.saveDirectory(g,m.missionInfo)) then return false end
     local status=A.stack(g,profile)
     return status=="MATCH",status
 end
@@ -77,12 +83,12 @@ end
 local function hostScope(g,manager,p)
     local m=g.g_currentMission
     return p and p.key == "ausseerland-sp" and p.side == 8192 and p.metres == 4096
-        and p.count == 204 and p.slot == 1 and p.mapMod == "FS25_ausseerland"
+        and p.count == 204 and p.mapMod == "FS25_ausseerland"
         and manager and manager == g.g_farmlandManager and m and m.missionInfo and m.missionInfo.isValid == true
         and m.missionDynamicInfo and m.missionDynamicInfo.isMultiplayer == true
         and m:getIsServer() == true and m:getIsClient() == true
         and not g.g_addCheatCommands and g.g_dedicatedServerInfo == nil and g.g_dedicatedServer == nil
-        and m.terrainSize == p.metres and sameMap(m,p) and sameSlot(m.missionInfo,p.slot)
+        and m.terrainSize == p.metres and sameMap(m,p) and A.saveDirectory(g,m.missionInfo)~=nil
 end
 
 function A.hostCompatible(g,manager,p)

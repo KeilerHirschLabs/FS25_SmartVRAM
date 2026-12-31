@@ -53,25 +53,24 @@ local function reader(env,cfg)
         or type(C)~="table" or C.POINT_POINT_POINT==nil or type(V)~="table" or V.EQUAL==nil then
         return nil,"native query API unavailable"
     end
-    local ok,w,h=pcall(sizeFn,cfg.handle)
-    if not ok or w~=W or h~=H then return nil,"native raster size differs" end
-    local okBits,actualBits=pcall(bitsFn,cfg.handle)
-    if not okBits or actualBits~=bits then return nil,"native channel count differs" end
+    local w,h=sizeFn(cfg.handle)
+    if w~=W or h~=H then return nil,"native raster size differs" end
+    if bitsFn(cfg.handle)~=bits then return nil,"native channel count differs" end
     local cell=T/W
     if not finite(cell) or cell<=0 then return nil,"invalid cell size" end
     local half=T*0.5
     local function mappingAt(x,z)
         local wx,wz=(x+0.5)*cell-half,(z+0.5)*cell-half
-        local pass,mx,mz=pcall(cfg.worldToPixel,wx,wz)
-        return pass and mx==x and mz==z
+        local mx,mz=cfg.worldToPixel(wx,wz)
+        return mx==x and mz==z
     end
     local mid=math.floor(W/2)
     if not mappingAt(0,0) or not mappingAt(W-1,0) or not mappingAt(0,H-1)
         or not mappingAt(W-1,H-1) or not mappingAt(mid,mid) then return nil,"world mapping disagrees" end
-    local okMod,modifier=pcall(D.new,cfg.handle,0,bits,cfg.terrainNode)
-    if not okMod or modifier==nil then return nil,"modifier construction failed" end
-    local okFilter,filter=pcall(F.new,modifier)
-    if not okFilter or filter==nil then return nil,"filter construction failed" end
+    local modifier=D.new(cfg.handle,0,bits,cfg.terrainNode)
+    if modifier==nil then return nil,"modifier construction failed" end
+    local filter=F.new(modifier)
+    if filter==nil then return nil,"filter construction failed" end
     local cap=2^bits-1
     -- Charge at the native call boundary, including the independent seed reread.
     local permit=cfg.beforeRead
@@ -79,8 +78,8 @@ local function reader(env,cfg)
     local function point(x,z)
         if not int(x,0,W-1) or not int(z,0,H-1) then return nil,"invalid point bounds" end
         if permit and not permit("point") then return nil,"native read budget" end
-        local p,v=pcall(pointFn,cfg.handle,x,z,0,bits)
-        if not p or not int(v,0,cap) then return nil,"invalid native point" end
+        local v=pointFn(cfg.handle,x,z,0,bits)
+        if not int(v,0,cap) then return nil,"invalid native point" end
         return v
     end
     local function query(x,z,x1,z1,expected)
@@ -101,14 +100,10 @@ local function reader(env,cfg)
         local ex,ez=x1*cell-half-inset,z1*cell-half-inset
         if not finite(sx) or not finite(sz) or not finite(ex) or not finite(ez)
             or sx>=ex or sz>=ez then return nil,"unsupported world rectangle" end
-        local pass,matched,total=pcall(function()
-            modifier:setParallelogramWorldCoords(sx,sz,ex,sz,sx,ez,C.POINT_POINT_POINT)
-            filter:setValueCompareParams(V.EQUAL,id)
-            if permit and not permit("rectangle") then return nil end
-            local _,n,t=modifier:executeGet(filter)
-            return n,t
-        end)
-        if not pass then return nil,"native rectangle query failed" end
+        modifier:setParallelogramWorldCoords(sx,sz,ex,sz,sx,ez,C.POINT_POINT_POINT)
+        filter:setValueCompareParams(V.EQUAL,id)
+        if permit and not permit("rectangle") then return nil,"native read budget" end
+        local _,matched,total=modifier:executeGet(filter)
         if total~=area then return nil,"native rectangle coverage differs" end
         if not int(matched,1,area) then return nil,"invalid native matched count" end
         return id,matched,total
@@ -119,7 +114,7 @@ local function reader(env,cfg)
         if not int(width,1,W) or not int(height,1,H) or not int(id,0,cap)
             or not int(x,0,W-1) or not int(z,0,H-1) then error("invalid rectangle request",0) end
         local v,n,t=query(x,z,x+width,z+height,id)
-        if v==nil then error(n,0) end
+        if v==nil then return nil,nil end
         return n,t
     end
     return {point=point,query=query,equalCount=equalCount}

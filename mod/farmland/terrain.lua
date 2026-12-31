@@ -7,11 +7,14 @@ local ROOT = "map.farmlands"
 local ITEM = ROOT .. ".farmland"
 
 local function empty(t) return type(t) == "table" and next(t) == nil end
-local function fresh(m)
+function Loader.fresh(m)
     return m.localMap == nil and m.numberOfBits == 8
         and m.localMapWidth == 0 and m.localMapHeight == 0
         and empty(m.farmlandMapping) and empty(m.farmlands)
         and empty(m.sortedFarmlands) and empty(m.sortedFarmlandIds)
+        and m.farmlandMapping~=m.farmlands and m.farmlandMapping~=m.sortedFarmlands
+        and m.farmlandMapping~=m.sortedFarmlandIds and m.farmlands~=m.sortedFarmlands
+        and m.farmlands~=m.sortedFarmlandIds and m.sortedFarmlands~=m.sortedFarmlandIds
 end
 
 -- Read the borrowed raw handle only. Do not wrap/delete XML, create objects, advance
@@ -50,7 +53,7 @@ local function eligible(g, m, mission, profile, host)
         and (mission.loadingMapModName == nil or mission.loadingMapModName == profile.mapMod)
         and (mission.missionInfo.mapId == nil or mission.missionInfo.mapId == profile.mapId)
         and mission.terrainSize == profile.metres
-        and fresh(m) and type(g.FarmlandManager.NO_OWNER_FARM_ID) == "number"
+        and Loader.fresh(m) and type(g.FarmlandManager.NO_OWNER_FARM_ID) == "number"
         and g.FarmlandManager.xmlSchema ~= nil and type(g.XMLFile.wrap) == "function"
         and type(g.Farmland.new) == "function" and type(g.MathUtil.areaToHa) == "function"
         and type(m.farmDestroyed) == "function" and type(m.onFarmSettingsChanged) == "function"
@@ -147,7 +150,7 @@ function Loader.prepare(g, deps, manager, stock, raw, checks, host)
             and manager==g.g_farmlandManager and manager.loadMapData==outer
             and manager.loadFarmlandData==entry and class.loadFarmlandData==entry
             and class==g.FarmlandManager and class.xmlSchema==schema and g.XMLFile.wrap==wrap
-            and class.NO_OWNER_FARM_ID==0 and fresh(manager)
+            and class.NO_OWNER_FARM_ID==0 and Loader.fresh(manager)
     end
     if not within(true) then return nil, reads.stop end
     if not boundary() then return nil, "final context changed" end

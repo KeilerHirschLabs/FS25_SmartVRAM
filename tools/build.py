@@ -61,7 +61,7 @@ tree = ET.fromstring(inputs["modDesc.xml"])
 if tree.tag != "modDesc" or tuple(x.attrib.get("filename") for x in tree.findall(
         "./extraSourceFiles/sourceFile")) != scripts:
     raise SystemExit("Unexpected mod descriptor source list or load order")
-if tree.findtext("version") != "0.0.0.14" or not all(
+if tree.findtext("version") != "0.0.0.15" or not all(
         tree.findtext(f"title/{lang}") == "SmartVRAM (Beta)"
         and label in (tree.findtext(f"description/{lang}") or "")
         for lang, label in (("en", "Mod for Farming Simulator"), ("de", "Mod für Farming Simulator"))):

@@ -1,17 +1,6 @@
 -- SPDX-FileCopyrightText: 2026 KeilerHirsch
 -- SPDX-License-Identifier: LicenseRef-SmartVRAM-Mod-1.0
 
-local function normalized(path)
-    return (path:gsub("\\","/"):gsub("/+","/"):gsub("/$",""):lower())
-end
-
-local function directory(g, mission)
-    local dir = mission.missionInfo.savegameDirectory
-    if type(dir) ~= "string" or type(g.getUserProfileAppPath) ~= "function" then return nil end
-    if normalized(dir) ~= normalized(g.getUserProfileAppPath()).."/savegame1" then return nil end
-    return (dir:gsub("[/\\]+$", ""))
-end
-
 -- Owned handles only. XMLUtil owns the raw map handle and the normal
 -- ownership importer opens its own file later. Keep those lifetimes separate.
 local function read(g, dir, file, parse)
@@ -20,8 +9,10 @@ local function read(g, dir, file, parse)
     local h = g.loadXMLFile("SmartVRAMProfile", path)
     if type(h) ~= "number" or h <= 0 then return nil end
     local ok, result = pcall(parse,h)
-    g.delete(h)
-    if ok then return result end
+    local cleaned,err=pcall(g.delete,h)
+    if not ok then error(result,0) end
+    if not cleaned then error(err,0) end
+    return result
 end
 
 local function integer(x,lo,hi)
@@ -164,7 +155,7 @@ return function(g,c,p,stock,raw)
     local fm,terrain=c.class,c.terrain
     local pf=statistics(g)
     local importer=fm.loadFromXMLFile
-    local dir=c.host and directory(g,mission)
+    local dir=c.directory
     local fields,points,live
     local api={}
     function api.current()
@@ -174,9 +165,9 @@ return function(g,c,p,stock,raw)
             and c.entry==fm.loadFarmlandData and c.entry==m.loadFarmlandData
             and c.outer==m.loadMapData and c.generation==g.SmartVRAMFarmlandGeneration
             and type(pf)=="table" and statistics(g)==pf and next(pf)==nil
-            and (not c.host or (dir and dir==directory(g,mission) and type(importer)=="function"
+            and (not c.host or (dir and type(importer)=="function"
                 and importer==fm.loadFromXMLFile and importer==m.loadFromXMLFile))
-            and c.compatible(g,m,p)
+            and c.compatible(g,m,p) and c.current()
     end
     function api.begin(manager,base,xml,entry,handle,ids,permit)
         if manager~=m or base~=stock or xml~=raw or entry~=c.entry or #ids~=p.count

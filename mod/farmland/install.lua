@@ -11,7 +11,7 @@ return function(g)
     local generation=(g.SmartVRAMFarmlandGeneration or 0)+1
     local p=profile.profile()
     local deps={native=native,geometry=geometry,aggregate=aggregate,profile=p}
-    local outer,inner,active,sealed,retired,used
+    local outer,inner,active,sealed,retired,used,failed
     local function log(message)
         pcall(g.print,"[SmartVRAM] "..message)
     end
@@ -21,13 +21,26 @@ return function(g)
             or fm~=g.FarmlandManager or g.SmartVRAMFarmlandGeneration~=generation then return end
         local host=mission.missionDynamicInfo.isMultiplayer
         if host~=true and host~=false then return end
-        if host and (mission:getIsServer()~=true or mission:getIsClient()~=true) then return end
+        if host and (g.g_dedicatedServerInfo~=nil or g.g_dedicatedServer~=nil
+            or mission:getIsServer()~=true or mission:getIsClient()~=true) then return end
         if not host and not profile.inScope(g,m) then return end
         local entry=m.loadFarmlandData
         if type(entry)~="function" or entry~=fm.loadFarmlandData or entry==inner or entry==baseInner then return end
+        local info=mission.missionInfo
+        local dir=profile.saveDirectory(g,info)
+        if not dir then return end
+        local index=info.savegameIndex
         local c={mission=mission,manager=m,class=fm,generation=generation,terrain=g.g_terrainNode,
-            host=host,entry=entry,outer=m.loadMapData,compatible=host and profile.hostCompatible or profile.compatible}
-        function c.current() return not retired and active==c and not c.invalid end
+            directory=dir,host=host,entry=entry,outer=m.loadMapData,
+            compatible=host and profile.hostCompatible or profile.compatible}
+        function c.current()
+            return not retired and active==c and not c.invalid and mission==g.g_currentMission
+                and mission.missionInfo==info and profile.saveDirectory(g,info)==dir
+                and info.savegameIndex==index and mission.missionDynamicInfo.isMultiplayer==host
+                and m==g.g_farmlandManager and fm==g.FarmlandManager and c.terrain==g.g_terrainNode
+                and generation==g.SmartVRAMFarmlandGeneration and m.loadMapData==c.outer
+                and m.loadFarmlandData==entry and fm.loadFarmlandData==entry
+        end
         function c.seal()
             assert(not sealed and c.current(),"SmartVRAM: invalid load boundary")
             sealed=m
@@ -46,7 +59,28 @@ return function(g)
         return batch,checks
     end
 
+    -- Snapshot direct fields and check the four initially empty collections.
+    -- No rollback: exceptions or a changed manager must stop this load.
+    local function attempt(c,m,raw)
+        local snapshot={}
+        for key,value in next,m do snapshot[key]=value end
+        local batch,checks=prepare(c,m,raw)
+        if not batch and type(checks)~="string" then error("SmartVRAM: unknown refusal",0) end
+        if not batch and checks~="scope" then log("Farmland original ("..checks..")") end
+        if not c.current() or not terrain.fresh(m) then error("SmartVRAM: load context changed",0) end
+        for key,value in next,snapshot do
+            local now=rawget(m,key)
+            -- Table keys compare by identity, even with a custom __eq.
+            if now==nil or not ({[value]=true})[now] then error("SmartVRAM: manager changed",0) end
+        end
+        for key in next,m do
+            if snapshot[key]==nil then error("SmartVRAM: manager changed",0) end
+        end
+        return batch,checks
+    end
+
     local function checkEntry(m)
+        if failed and failed==m then error("SmartVRAM: previous preparation failed",0) end
         if sealed and sealed==m then error("SmartVRAM: repeated load after apply boundary",0) end
         if active and active.preparing and active.manager==m then
             active.invalid=true
@@ -62,12 +96,20 @@ return function(g)
             c.invalid=true
             return baseInner(m,...)
         end
-        c.seen,c.preparing=true,true
-        local ok,batch,checks=pcall(prepare,c,m,(...))
-        c.preparing=false
-        if not ok or not batch then
+        c.seen=true
+        if not c.current() or not terrain.fresh(m) then
             c.invalid=true
-            if ok and type(checks)=="string" and checks~="scope" then log("Farmland original ("..checks..")") end
+            return baseInner(m,...)
+        end
+        c.preparing=true
+        local ok,batch,checks=pcall(attempt,c,m,(...))
+        c.preparing=false
+        if not ok then
+            c.invalid,failed=true,m
+            error(batch,0)
+        end
+        if not batch then
+            c.invalid=true
             return baseInner(m,...)
         end
         -- Never call the predecessor after wrapping XML, even on an exception.
@@ -85,8 +127,8 @@ return function(g)
         if active then active.invalid=true end
         if used or retired then return baseOuter(m,...) end
         used=true
-        local ok,c=pcall(selectContext,m)
-        if not ok or not c then return baseOuter(m,...) end
+        local c=selectContext(m)
+        if not c then return baseOuter(m,...) end
         active=c
         return finish(baseOuter(m,...))
     end
@@ -94,7 +136,7 @@ return function(g)
     local listener={}
     function listener:loadMap() end
     function listener:deleteMap()
-        retired,active,sealed=true,nil,nil
+        retired,active,sealed,failed=true,nil,nil,nil
         if fm.loadFarmlandData==inner then fm.loadFarmlandData=baseInner end
         if fm.loadMapData==outer then fm.loadMapData=baseOuter end
     end
