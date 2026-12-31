@@ -175,6 +175,7 @@ function Loader.apply(g, m, raw, batch, checks)
         local price = xml:getValue(ROOT .. "#pricePerHa")
         assert(price == batch.price and xml:getValue(ROOT .. "#infoLayer") == "farmlands", "schema mismatch")
         assert(batch.boundary(), "SmartVRAM context changed inside XML wrapper")
+        checks.beforeMutation()
         class.NOT_BUYABLE_FARM_ID = RESERVED
         m.localMap, m.localMapWidth, m.localMapHeight = batch.handle, batch.width, batch.height
         m.isLoadedFromTerrain, m.pricePerHa = true, price

@@ -15,31 +15,60 @@ return function(g)
     local function log(message)
         pcall(g.print,"[SmartVRAM] "..message)
     end
+    local function managerCheck(m)
+        local snapshot={}
+        for key,value in next,m do snapshot[key]=value end
+        return function()
+            assert(terrain.fresh(m),"SmartVRAM: dirty preparation")
+            for key,value in next,snapshot do
+                local now=rawget(m,key)
+                -- Table keys compare by identity, even with a custom __eq.
+                if now==nil or not ({[value]=true})[now] then error("SmartVRAM: manager changed",0) end
+            end
+            for key in next,m do
+                if snapshot[key]==nil then error("SmartVRAM: manager changed",0) end
+            end
+        end
+    end
     local function selectContext(m)
         local mission=g.g_currentMission
         if not mission or not mission.missionDynamicInfo or not m or m~=g.g_farmlandManager
             or fm~=g.FarmlandManager or g.SmartVRAMFarmlandGeneration~=generation then return end
-        local host=mission.missionDynamicInfo.isMultiplayer
+        local info,dynamic=mission.missionInfo,mission.missionDynamicInfo
+        if not info or info.isValid~=true or type(info.savegameDirectory)~="string"
+            or not terrain.fresh(m) then return end
+        local host=dynamic.isMultiplayer
         if host~=true and host~=false then return end
-        if host and (g.g_dedicatedServerInfo~=nil or g.g_dedicatedServer~=nil
-            or mission:getIsServer()~=true or mission:getIsClient()~=true) then return end
-        if not host and not profile.inScope(g,m) then return end
         local entry=m.loadFarmlandData
         if type(entry)~="function" or entry~=fm.loadFarmlandData or entry==inner or entry==baseInner then return end
-        local info=mission.missionInfo
-        local dir=profile.saveDirectory(g,info)
+        local index,path,map=info.savegameIndex,info.savegameDirectory,info.mapId
+        local node,outerEntry=g.g_terrainNode,m.loadMapData
+        local function unchanged()
+            return mission==g.g_currentMission and info==mission.missionInfo and info.isValid==true
+                and dynamic==mission.missionDynamicInfo and dynamic.isMultiplayer==host
+                and info.savegameIndex==index and info.savegameDirectory==path and info.mapId==map
+                and m==g.g_farmlandManager and fm==g.FarmlandManager and node==g.g_terrainNode
+                and generation==g.SmartVRAMFarmlandGeneration and m.loadMapData==outerEntry
+                and m.loadFarmlandData==entry and fm.loadFarmlandData==entry
+        end
+        local pristine=managerCheck(m)
+        local allowed
+        if host then
+            allowed=g.g_dedicatedServerInfo==nil and g.g_dedicatedServer==nil
+                and mission:getIsServer()==true and mission:getIsClient()==true
+        else
+            allowed=profile.inScope(g,m)
+        end
+        local dir=allowed and profile.saveDirectory(g,info)
+        pristine()
+        assert(unchanged(),"SmartVRAM: context changed during selection")
         if not dir then return end
-        local index=info.savegameIndex
-        local c={mission=mission,manager=m,class=fm,generation=generation,terrain=g.g_terrainNode,
-            directory=dir,host=host,entry=entry,outer=m.loadMapData,
+        local c={mission=mission,manager=m,class=fm,generation=generation,terrain=node,
+            directory=dir,host=host,entry=entry,outer=outerEntry,unchanged=unchanged,
             compatible=host and profile.hostCompatible or profile.compatible}
         function c.current()
-            return not retired and active==c and not c.invalid and mission==g.g_currentMission
-                and mission.missionInfo==info and profile.saveDirectory(g,info)==dir
-                and info.savegameIndex==index and mission.missionDynamicInfo.isMultiplayer==host
-                and m==g.g_farmlandManager and fm==g.FarmlandManager and c.terrain==g.g_terrainNode
-                and generation==g.SmartVRAMFarmlandGeneration and m.loadMapData==c.outer
-                and m.loadFarmlandData==entry and fm.loadFarmlandData==entry
+            return unchanged() and profile.saveDirectory(g,info)==dir
+                and not retired and active==c and not c.invalid and unchanged()
         end
         function c.seal()
             -- All callback-based checks have just run inside the protected
@@ -67,8 +96,8 @@ return function(g)
     -- No rollback: exceptions or a changed manager must stop this load.
     local function attempt(c,m,raw)
         if not terrain.fresh(m) then return false end
-        local snapshot={}
-        for key,value in next,m do snapshot[key]=value end
+        local pristine=managerCheck(m)
+        c.pristine=pristine
         assert(c.current(),"SmartVRAM: initial context changed")
         local batch,checks=prepare(c,m,raw)
         if not batch and type(checks)~="string" then error("SmartVRAM: unknown refusal",0) end
@@ -79,15 +108,8 @@ return function(g)
         if gate and gate.layerCurrent then assert(gate.layerCurrent(),"SmartVRAM: layer changed") end
         if gate then assert(gate.current(),"SmartVRAM: profile changed")
         else assert(c.current(),"SmartVRAM: load context changed") end
-        assert(not failed and not c.invalid and terrain.fresh(m),"SmartVRAM: dirty preparation")
-        for key,value in next,snapshot do
-            local now=rawget(m,key)
-            -- Table keys compare by identity, even with a custom __eq.
-            if now==nil or not ({[value]=true})[now] then error("SmartVRAM: manager changed",0) end
-        end
-        for key in next,m do
-            if snapshot[key]==nil then error("SmartVRAM: manager changed",0) end
-        end
+        pristine()
+        assert(not failed and not c.invalid and c.unchanged(),"SmartVRAM: dirty preparation")
         if not batch then return false end
         terrain.apply(g,m,raw,batch,checks)
         return true

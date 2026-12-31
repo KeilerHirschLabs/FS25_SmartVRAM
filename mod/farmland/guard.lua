@@ -199,5 +199,9 @@ return function(g,c,p,stock,raw)
     end
     function api.checkFields(manager,batch) checkFields(manager,batch,fields) end
     api.seal=c.seal
+    function api.beforeMutation()
+        c.pristine()
+        assert(c.unchanged(),"SmartVRAM: save changed before import")
+    end
     return api
 end

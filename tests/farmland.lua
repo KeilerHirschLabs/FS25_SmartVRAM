@@ -101,6 +101,10 @@ local function attempt(mode)
     local reads,final=0,false
     local function getRoot()
         reads=reads+1
+        if mode=="firstDirty" and reads==1 then m.farmlands[7]=true;return "Other" end
+        if (mode=="firstSwap" and reads==1) or (mode=="lateSwap" and final) then
+            mission.missionInfo={isValid=true,savegameIndex=1,savegameDirectory="C:/Profile/savegame1"}
+        end
         if (mode=="firstRecursion" and reads==1) or (mode=="innerRecursion" and reads==2)
             or (mode=="finalRecursion" and final) then m:loadFarmlandData(9) end
         if (mode=="firstThrow" and reads==1) or (mode=="innerThrow" and reads==2)
@@ -111,7 +115,7 @@ local function attempt(mode)
         if mode=="pf" then stats[1]={} end
         if mode=="importer" then fm.loadFromXMLFile=function() end end
         if mode=="resize" then checks.layerCurrent=function() return false end end
-        if mode=="finalRecursion" or mode=="finalThrow" then final=true;return {} end
+        if mode=="finalRecursion" or mode=="finalThrow" or mode=="lateSwap" then final=true;return {} end
         if mode=="throw" then m.localMap=71;error(marker,0) end
         if mode=="cleanThrow" then error(marker,0) end
         if mode=="dirty" then m.farmlands[2]=true end
@@ -142,7 +146,7 @@ local function attempt(mode)
 end
 for _,mode in ipairs({"clean","throw","cleanThrow","dirty","replace","switch","recursion","sealed",
     "firstRecursion","innerRecursion","finalRecursion","firstThrow","innerThrow","finalThrow",
-    "initialPF","pf","importer","resize"}) do
+    "initialPF","pf","importer","resize","firstDirty","firstSwap","lateSwap"}) do
     attempt(mode)
 end
 print("PASS farmland geometry, coverage, slot identity, preparation failures, fallback and teardown")

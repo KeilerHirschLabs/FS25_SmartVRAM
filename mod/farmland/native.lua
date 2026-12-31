@@ -89,7 +89,7 @@ local function reader(env,cfg)
         if not mappingAt(x,z) or not mappingAt(x1-1,z1-1) then return nil,"world mapping disagrees" end
         local id,err=point(x,z)
         if id==nil then return nil,err end
-        if expected~=nil and expected~=id then return nil,"representative disagreement" end
+        if expected~=nil and expected~=id then error("SmartVRAM: raster cell changed",0) end
         local area=(x1-x)*(z1-z)
         -- Start/width/height points lie inside the cell-border rectangle, but
         -- outside its center hull. This avoids shared boundary pixels when
